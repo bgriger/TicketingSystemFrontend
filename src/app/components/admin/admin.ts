@@ -79,17 +79,16 @@ export class AdminComponent implements OnInit {
   }
 
   createCategory() {
-    if (!this.newCategory.name) return;
+  if (!this.newCategory.name) return;
 
-    this.ticketService.getCategories().subscribe();
-    this.ticketService['http'].post<Category>(`${environment.apiUrl}/Categories`, this.newCategory).subscribe({
-      next: (cat) => {
-        this.categories.push(cat);
-        this.newCategory = { name: '' };
-        this.showCreateCategory = false;
-      }
-    });
-  }
+  this.ticketService.createCategory(this.newCategory.name).subscribe({
+    next: (cat) => {
+      this.categories.push(cat);
+      this.newCategory = { name: '' };
+      this.showCreateCategory = false;
+    }
+  });
+}
 
   updateSlaPolicy(policy: SlaPolicy) {
     this.adminService.updateSlaPolicy(policy.id, policy.priority, policy.resolutionTimeMinutes).subscribe();

@@ -1,11 +1,10 @@
 // src/app/components/dashboard/dashboard.ts
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { TicketService, Ticket, Category } from '../../services/ticket';
-import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
@@ -15,18 +14,36 @@ import { RouterModule } from '@angular/router';
   styleUrl: './dashboard.scss'
 })
 export class DashboardComponent implements OnInit {
-  tickets: Ticket[] = [];
-  categories: Category[] = [];
-  role: string | null = '';
-  showCreateForm = false;
-  statusFilter = 'all';
+  tickets = signal<Ticket[]>([]);
+  categories = signal<Category[]>([]);
+  role = signal<string | null>('');
+  showCreateForm = signal(false);
+  statusFilter = signal('all');
 
-  newTicket = {
+  newTicket = signal({
     title: '',
     description: '',
     priority: 'Medium',
     categoryId: 0
-  };
+  });
+
+  filteredTickets = computed(() => {
+    const filter = this.statusFilter();
+    const tickets = this.tickets();
+    if (filter === 'all') return tickets;
+    if (filter === 'escalated') return tickets.filter(t => t.isEscalated);
+    return tickets.filter(t => t.status === filter);
+  });
+
+  ticketCounts = computed(() => {
+    const tickets = this.tickets();
+    return {
+      total: tickets.length,
+      open: tickets.filter(t => t.status === 'Open').length,
+      inProgress: tickets.filter(t => t.status === 'InProgress').length,
+      escalated: tickets.filter(t => t.isEscalated).length
+    };
+  });
 
   constructor(
     private ticketService: TicketService,
@@ -35,47 +52,33 @@ export class DashboardComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.role = this.authService.getRole();
+    this.role.set(this.authService.getRole());
     this.loadTickets();
     this.ticketService.getCategories().subscribe({
-      next: (categories) => this.categories = categories
+      next: (categories) => this.categories.set(categories)
     });
   }
 
   loadTickets() {
     this.ticketService.getTickets().subscribe({
-      next: (tickets) => this.tickets = tickets
+      next: (tickets) => this.tickets.set(tickets)
     });
   }
 
-  get filteredTickets(): Ticket[] {
-    if (this.statusFilter === 'all') return this.tickets;
-    if (this.statusFilter === 'escalated') return this.tickets.filter(t => t.isEscalated);
-    return this.tickets.filter(t => t.status === this.statusFilter);
-  }
-
-  get ticketCounts() {
-    return {
-      total: this.tickets.length,
-      open: this.tickets.filter(t => t.status === 'Open').length,
-      inProgress: this.tickets.filter(t => t.status === 'InProgress').length,
-      escalated: this.tickets.filter(t => t.isEscalated).length
-    };
-  }
-
   openCreateForm() {
-    this.showCreateForm = true;
+    this.showCreateForm.set(true);
   }
 
   cancelCreate() {
-    this.showCreateForm = false;
-    this.newTicket = { title: '', description: '', priority: 'Medium', categoryId: 0 };
+    this.showCreateForm.set(false);
+    this.newTicket.set({ title: '', description: '', priority: 'Medium', categoryId: 0 });
   }
 
   submitTicket() {
-    if (!this.newTicket.title || !this.newTicket.categoryId) return;
+    const ticket = this.newTicket();
+    if (!ticket.title || !ticket.categoryId) return;
 
-    this.ticketService.createTicket(this.newTicket).subscribe({
+    this.ticketService.createTicket(ticket).subscribe({
       next: () => {
         this.cancelCreate();
         this.loadTickets();

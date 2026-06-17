@@ -1,133 +1,148 @@
-<!-- src/app/components/ticket-detail/ticket-detail.html -->
-<div class="detail-container" *ngIf="ticket">
-  <div class="detail-header">
-    <button class="btn-back" (click)="goBack()">Back</button>
-    <h1>
-      <span class="ticket-id">#{{ ticket.id }}</span>
-      {{ ticket.title }}
-    </h1>
-  </div>
+@if (ticket()) {
+  <div class="detail-container">
+    <div class="detail-header">
+      <button class="btn-back" (click)="goBack()">Back</button>
+      <h1>
+        <span class="ticket-id">#{{ ticket()!.id }}</span>
+        {{ ticket()!.title }}
+      </h1>
+    </div>
 
-  <div class="detail-body">
-    <div class="main-content">
-      <div class="description-card">
-        <h2>Description</h2>
-        <p>{{ ticket.description }}</p>
-        <div class="submitted-by">
-          Submitted by {{ ticket.requesterName }} on {{ ticket.createdAt | date:'medium' }}
+    <div class="detail-body">
+      <div class="main-content">
+        <div class="description-card">
+          <h2>Description</h2>
+          <p>{{ ticket()!.description }}</p>
+          <div class="submitted-by">
+            Submitted by {{ ticket()!.requesterName }} on {{ ticket()!.createdAt | date:'medium' }}
+          </div>
         </div>
-      </div>
 
-      <div class="comments-section">
-        <h2>Comments</h2>
-        <div class="comment-list">
-          <div
-            class="comment"
-            *ngFor="let comment of comments"
-            [class.internal]="comment.isInternal"
-          >
-            <div class="comment-header">
-              <strong>{{ comment.authorName }}</strong>
-              <span class="comment-date">{{ comment.createdAt | date:'medium' }}</span>
-              <span class="internal-badge" *ngIf="comment.isInternal">Internal</span>
+        <div class="comments-section">
+          <h2>Comments</h2>
+          <div class="comment-list">
+            @for (comment of comments(); track comment.id) {
+              <div class="comment" [class.internal]="comment.isInternal">
+                <div class="comment-header">
+                  <strong>{{ comment.authorName }}</strong>
+                  <span class="comment-date">{{ comment.createdAt | date:'medium' }}</span>
+                  @if (comment.isInternal) {
+                    <span class="internal-badge">Internal</span>
+                  }
+                </div>
+                <p>{{ comment.content }}</p>
+              </div>
+            }
+            @if (comments().length === 0) {
+              <div class="no-comments">No comments yet</div>
+            }
+          </div>
+
+          <div class="add-comment">
+            <textarea
+              [ngModel]="newComment()"
+              (ngModelChange)="newComment.set($event)"
+              rows="3"
+              placeholder="Add a comment..."
+            ></textarea>
+            <div class="comment-actions">
+              @if (role() !== 'Requester') {
+                <label class="internal-toggle">
+                  <input type="checkbox" [ngModel]="isInternal()" (ngModelChange)="isInternal.set($event)" />
+                  Internal note
+                </label>
+              }
+              <button class="btn-primary" (click)="addComment()" [disabled]="!newComment().trim()">
+                Post Comment
+              </button>
             </div>
-            <p>{{ comment.content }}</p>
-          </div>
-          <div class="no-comments" *ngIf="comments.length === 0">
-            No comments yet
-          </div>
-        </div>
-
-        <div class="add-comment">
-          <textarea
-            [(ngModel)]="newComment"
-            rows="3"
-            placeholder="Add a comment..."
-          ></textarea>
-          <div class="comment-actions">
-            <label class="internal-toggle" *ngIf="role !== 'Requester'">
-              <input type="checkbox" [(ngModel)]="isInternal" />
-              Internal note
-            </label>
-            <button class="btn-primary" (click)="addComment()" [disabled]="!newComment.trim()">
-              Post Comment
-            </button>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="sidebar">
-      <div class="sidebar-card">
-        <h3>Details</h3>
+      <div class="sidebar">
+        <div class="sidebar-card">
+          <h3>Details</h3>
 
-        <div class="detail-row" *ngIf="!editing">
-          <span class="label">Status</span>
-          <span class="badge" [ngClass]="'status-' + ticket.status.toLowerCase()">{{ ticket.status }}</span>
-        </div>
-        <div class="detail-row" *ngIf="!editing">
-          <span class="label">Priority</span>
-          <span class="badge" [ngClass]="'priority-' + ticket.priority.toLowerCase()">{{ ticket.priority }}</span>
-        </div>
-        <div class="detail-row" *ngIf="!editing">
-          <span class="label">Assigned To</span>
-          <span>{{ ticket.assignedAgentName || 'Unassigned' }}</span>
+          @if (!editing()) {
+            <div class="detail-row">
+              <span class="label">Status</span>
+              <span class="badge" [ngClass]="'status-' + ticket()!.status.toLowerCase()">{{ ticket()!.status }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Priority</span>
+              <span class="badge" [ngClass]="'priority-' + ticket()!.priority.toLowerCase()">{{ ticket()!.priority }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Assigned To</span>
+              <span>{{ ticket()!.assignedAgentName || 'Unassigned' }}</span>
+            </div>
+          } @else {
+            <div class="edit-fields">
+              <div class="form-group">
+                <label>Status</label>
+                <select [ngModel]="editForm().status" (ngModelChange)="editForm.set({...editForm(), status: $event})">
+                  <option value="Open">Open</option>
+                  <option value="InProgress">In Progress</option>
+                  <option value="Waiting">Waiting</option>
+                  <option value="Resolved">Resolved</option>
+                  <option value="Closed">Closed</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Priority</label>
+                <select [ngModel]="editForm().priority" (ngModelChange)="editForm.set({...editForm(), priority: $event})">
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                  <option value="Critical">Critical</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Assigned Agent ID</label>
+                <input type="number" [ngModel]="editForm().assignedAgentId" (ngModelChange)="editForm.set({...editForm(), assignedAgentId: $event})" />
+              </div>
+            </div>
+          }
+
+          @if (canEdit()) {
+            <div class="sidebar-actions">
+              @if (!editing()) {
+                <button class="btn-secondary" (click)="startEditing()">Edit</button>
+              } @else {
+                <button class="btn-primary" (click)="saveTicket()">Save</button>
+                <button class="btn-secondary" (click)="cancelEditing()">Cancel</button>
+              }
+            </div>
+          }
         </div>
 
-        <div *ngIf="editing" class="edit-fields">
-          <div class="form-group">
-            <label>Status</label>
-            <select [(ngModel)]="editForm.status">
-              <option value="Open">Open</option>
-              <option value="InProgress">In Progress</option>
-              <option value="Waiting">Waiting</option>
-              <option value="Resolved">Resolved</option>
-              <option value="Closed">Closed</option>
-            </select>
+        <div class="sidebar-card">
+          <h3>SLA</h3>
+          <div class="detail-row">
+            <span class="label">Category</span>
+            <span>{{ ticket()!.categoryName }}</span>
           </div>
-          <div class="form-group">
-            <label>Priority</label>
-            <select [(ngModel)]="editForm.priority">
-              <option value="Low">Low</option>
-              <option value="Medium">Medium</option>
-              <option value="High">High</option>
-              <option value="Critical">Critical</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Assigned Agent ID</label>
-            <input type="number" [(ngModel)]="editForm.assignedAgentId" />
-          </div>
-        </div>
-
-        <div class="sidebar-actions" *ngIf="canEdit()">
-          <button *ngIf="!editing" class="btn-secondary" (click)="startEditing()">Edit</button>
-          <button *ngIf="editing" class="btn-primary" (click)="saveTicket()">Save</button>
-          <button *ngIf="editing" class="btn-secondary" (click)="cancelEditing()">Cancel</button>
-        </div>
-      </div>
-
-      <div class="sidebar-card">
-        <h3>SLA</h3>
-        <div class="detail-row">
-          <span class="label">Category</span>
-          <span>{{ ticket.categoryName }}</span>
-        </div>
-        <div class="detail-row" *ngIf="ticket.slaDeadline">
-          <span class="label">Deadline</span>
-          <span>{{ ticket.slaDeadline | date:'medium' }}</span>
-        </div>
-        <div class="sla-status" *ngIf="ticket.slaDeadline" [class.overdue]="isOverdue()">
-          {{ getTimeRemaining() }}
-        </div>
-        <div class="detail-row" *ngIf="ticket.resolvedAt">
-          <span class="label">Resolved</span>
-          <span>{{ ticket.resolvedAt | date:'medium' }}</span>
-        </div>
-        <div class="escalated-badge" *ngIf="ticket.isEscalated">
-          ESCALATED
+          @if (ticket()!.slaDeadline) {
+            <div class="detail-row">
+              <span class="label">Deadline</span>
+              <span>{{ ticket()!.slaDeadline | date:'medium' }}</span>
+            </div>
+            <div class="sla-status" [class.overdue]="isOverdue()">
+              {{ getTimeRemaining() }}
+            </div>
+          }
+          @if (ticket()!.resolvedAt) {
+            <div class="detail-row">
+              <span class="label">Resolved</span>
+              <span>{{ ticket()!.resolvedAt | date:'medium' }}</span>
+            </div>
+          }
+          @if (ticket()!.isEscalated) {
+            <div class="escalated-badge">ESCALATED</div>
+          }
         </div>
       </div>
     </div>
   </div>
-</div>
+}

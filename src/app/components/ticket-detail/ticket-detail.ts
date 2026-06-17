@@ -1,5 +1,4 @@
-// src/app/components/ticket-detail/ticket-detail.ts
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -14,18 +13,23 @@ import { TicketService, Ticket, TicketComment, UpdateTicketRequest } from '../..
   styleUrl: './ticket-detail.scss'
 })
 export class TicketDetailComponent implements OnInit {
-  ticket: Ticket | null = null;
-  comments: TicketComment[] = [];
-  role: string | null = '';
-  newComment = '';
-  isInternal = false;
-  editing = false;
+  ticket = signal<Ticket | null>(null);
+  comments = signal<TicketComment[]>([]);
+  role = signal<string | null>('');
+  newComment = signal('');
+  isInternal = signal(false);
+  editing = signal(false);
 
-  editForm: UpdateTicketRequest = {
+  editForm = signal<UpdateTicketRequest>({
     status: '',
     priority: '',
     assignedAgentId: null
-  };
+  });
+
+  canEdit = computed(() => {
+    const role = this.role();
+    return role === 'Agent' || role === 'TeamLead' || role === 'Admin';
+  });
 
   constructor(
     private route: ActivatedRoute,
@@ -35,7 +39,7 @@ export class TicketDetailComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.role = this.authService.getRole();
+    this.role.set(this.authService.getRole());
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.loadTicket(id);
     this.loadComments(id);
@@ -44,12 +48,12 @@ export class TicketDetailComponent implements OnInit {
   loadTicket(id: number) {
     this.ticketService.getTicket(id).subscribe({
       next: (ticket) => {
-        this.ticket = ticket;
-        this.editForm = {
+        this.ticket.set(ticket);
+        this.editForm.set({
           status: ticket.status,
           priority: ticket.priority,
           assignedAgentId: ticket.assignedAgentId
-        };
+        });
       },
       error: () => this.router.navigate(['/dashboard'])
     });
@@ -57,52 +61,52 @@ export class TicketDetailComponent implements OnInit {
 
   loadComments(id: number) {
     this.ticketService.getComments(id).subscribe({
-      next: (comments) => this.comments = comments
+      next: (comments) => this.comments.set(comments)
     });
   }
 
   startEditing() {
-    this.editing = true;
+    this.editing.set(true);
   }
 
   cancelEditing() {
-    if (this.ticket) {
-      this.editForm = {
-        status: this.ticket.status,
-        priority: this.ticket.priority,
-        assignedAgentId: this.ticket.assignedAgentId
-      };
+    const ticket = this.ticket();
+    if (ticket) {
+      this.editForm.set({
+        status: ticket.status,
+        priority: ticket.priority,
+        assignedAgentId: ticket.assignedAgentId
+      });
     }
-    this.editing = false;
+    this.editing.set(false);
   }
 
   saveTicket() {
-    if (!this.ticket) return;
+    const ticket = this.ticket();
+    if (!ticket) return;
 
-    this.ticketService.updateTicket(this.ticket.id, this.editForm).subscribe({
+    this.ticketService.updateTicket(ticket.id, this.editForm()).subscribe({
       next: (updated) => {
-        this.ticket = updated;
-        this.editing = false;
+        this.ticket.set(updated);
+        this.editing.set(false);
       }
     });
   }
 
   addComment() {
-    if (!this.ticket || !this.newComment.trim()) return;
+    const ticket = this.ticket();
+    const content = this.newComment().trim();
+    if (!ticket || !content) return;
 
-    const isInternal = this.role === 'Requester' ? false : this.isInternal;
+    const isInternal = this.role() === 'Requester' ? false : this.isInternal();
 
-    this.ticketService.addComment(this.ticket.id, this.newComment, isInternal).subscribe({
+    this.ticketService.addComment(ticket.id, content, isInternal).subscribe({
       next: (comment) => {
-        this.comments.push(comment);
-        this.newComment = '';
-        this.isInternal = false;
+        this.comments.update(prev => [...prev, comment]);
+        this.newComment.set('');
+        this.isInternal.set(false);
       }
     });
-  }
-
-  canEdit(): boolean {
-    return this.role === 'Agent' || this.role === 'TeamLead' || this.role === 'Admin';
   }
 
   goBack() {
@@ -110,13 +114,15 @@ export class TicketDetailComponent implements OnInit {
   }
 
   isOverdue(): boolean {
-    if (!this.ticket?.slaDeadline || this.ticket.status === 'Resolved' || this.ticket.status === 'Closed') return false;
-    return new Date(this.ticket.slaDeadline) < new Date();
+    const ticket = this.ticket();
+    if (!ticket?.slaDeadline || ticket.status === 'Resolved' || ticket.status === 'Closed') return false;
+    return new Date(ticket.slaDeadline) < new Date();
   }
 
   getTimeRemaining(): string {
-    if (!this.ticket?.slaDeadline) return '';
-    const deadline = new Date(this.ticket.slaDeadline);
+    const ticket = this.ticket();
+    if (!ticket?.slaDeadline) return '';
+    const deadline = new Date(ticket.slaDeadline);
     const now = new Date();
     const diff = deadline.getTime() - now.getTime();
 

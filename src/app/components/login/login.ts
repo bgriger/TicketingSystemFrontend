@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
@@ -11,15 +11,15 @@ import { AuthService } from '../../services/auth';
   styleUrl: './login.scss'
 })
 export class LoginComponent {
-  email = '';
-  password = '';
-  error = '';
+  email = signal('');
+  password = signal('');
+  error = signal('');
 
   constructor(private authService: AuthService, private router: Router) {}
 
   onSubmit() {
-    this.error = '';
-    this.authService.login(this.email, this.password).subscribe({
+    this.error.set('');
+    this.authService.login(this.email(), this.password()).subscribe({
       next: (response) => {
         if (response.mustChangePassword) {
           this.router.navigate(['/change-password']);
@@ -28,7 +28,7 @@ export class LoginComponent {
         }
       },
       error: () => {
-        this.error = 'Invalid email or password';
+        this.error.set('Invalid email or password');
       }
     });
   }
