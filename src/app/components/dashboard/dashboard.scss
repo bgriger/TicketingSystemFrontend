@@ -1,0 +1,254 @@
+// src/app/components/dashboard/dashboard.scss
+.dashboard {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.dashboard-header {
+  background: white;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+  h1 {
+    font-size: 1.25rem;
+    color: #333;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+}
+
+.role-badge {
+  background-color: #e8f0fe;
+  color: #4a90d9;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.dashboard-content {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.stats-bar {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  .stat {
+    flex: 1;
+    background: white;
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.2s;
+
+    &:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    &.escalated .stat-count {
+      color: #c00;
+    }
+  }
+
+  .stat-count {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: #777;
+  }
+}
+
+.toolbar {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.create-form {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  h2 {
+    margin-bottom: 1rem;
+    color: #333;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 1rem;
+
+    .form-group {
+      flex: 1;
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+}
+
+.form-group {
+  margin-bottom: 1rem;
+
+  label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: #555;
+    font-size: 0.9rem;
+  }
+
+  input, textarea, select {
+    width: 100%;
+    padding: 0.625rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: none;
+      border-color: #4a90d9;
+    }
+  }
+}
+
+.ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ticket-card {
+  background: white;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border-left: 4px solid transparent;
+  transition: box-shadow 0.2s;
+
+  &:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  &.escalated {
+    border-left-color: #c00;
+    background-color: #fff8f8;
+  }
+}
+
+.ticket-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.25rem;
+
+  .ticket-id {
+    font-size: 0.8rem;
+    color: #999;
+  }
+}
+
+.ticket-title {
+  font-size: 1rem;
+  color: #333;
+  margin-bottom: 0.5rem;
+}
+
+.ticket-meta {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.85rem;
+
+  .category {
+    color: #666;
+  }
+
+  .assignee {
+    color: #666;
+
+    &.unassigned {
+      color: #999;
+      font-style: italic;
+    }
+  }
+}
+
+.sla-warning {
+  margin-top: 0.5rem;
+  color: #c00;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.badge {
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.priority-critical { background: #fee; color: #c00; }
+.priority-high { background: #fff3e0; color: #e65100; }
+.priority-medium { background: #e8f0fe; color: #1a73e8; }
+.priority-low { background: #e8f5e9; color: #2e7d32; }
+
+.status-open { background: #e8f0fe; color: #1a73e8; }
+.status-inprogress { background: #fff3e0; color: #e65100; }
+.status-waiting { background: #f3e5f5; color: #7b1fa2; }
+.status-resolved { background: #e8f5e9; color: #2e7d32; }
+.status-closed { background: #eee; color: #666; }
+
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: #999;
+}
+
+.btn-primary {
+  padding: 0.5rem 1.25rem;
+  background-color: #4a90d9;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+
+  &:hover { background-color: #357abd; }
+}
+
+.btn-secondary {
+  padding: 0.5rem 1.25rem;
+  background-color: white;
+  color: #555;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+
+  &:hover { background-color: #f5f5f5; }
+}

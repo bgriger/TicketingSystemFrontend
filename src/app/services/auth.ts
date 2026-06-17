@@ -1,0 +1,94 @@
+// src/app/services/auth.service.ts
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { BehaviorSubject, tap } from 'rxjs';
+import { environment } from '../../environment';
+
+interface LoginResponse {
+  token: string;
+  mustChangePassword: boolean;
+}
+
+interface TokenPayload {
+  [key: string]: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+  private currentUserSubject = new BehaviorSubject<TokenPayload | null>(this.decodeToken());
+
+  currentUser$ = this.currentUserSubject.asObservable();
+
+  constructor(private http: HttpClient, private router: Router) {}
+
+  login(email: string, password: string) {
+    return this.http.post<LoginResponse>(`${environment.apiUrl}/Auth/login`, { email, password })
+      .pipe(
+        tap(response => {
+          localStorage.setItem('token', response.token);
+          this.currentUserSubject.next(this.decodeToken());
+        })
+      );
+  }
+
+  changePassword(currentPassword: string, newPassword: string) {
+    return this.http.post<{ token: string }>(`${environment.apiUrl}/Auth/change-password`, {
+      currentPassword,
+      newPassword
+    }).pipe(
+      tap(response => {
+        localStorage.setItem('token', response.token);
+        this.currentUserSubject.next(this.decodeToken());
+      })
+    );
+  }
+
+  logout() {
+    localStorage.removeItem('token');
+    this.currentUserSubject.next(null);
+    this.router.navigate(['/login']);
+  }
+
+  getToken(): string | null {
+    return localStorage.getItem('token');
+  }
+
+  getRole(): string | null {
+    const payload = this.decodeToken();
+    return payload?.['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ?? null;
+  }
+
+  getUserId(): string | null {
+    const payload = this.decodeToken();
+    return payload?.['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] ?? null;
+  }
+
+  getTeamId(): string | null {
+    const payload = this.decodeToken();
+    return payload?.['TeamId'] ?? null;
+  }
+
+  mustChangePassword(): boolean {
+    const payload = this.decodeToken();
+    return payload?.['MustChangePassword'] === 'True';
+  }
+
+  isLoggedIn(): boolean {
+    return !!this.getToken();
+  }
+
+  private decodeToken(): TokenPayload | null {
+    const token = this.getToken();
+    if (!token) return null;
+
+    try {
+      const payload = token.split('.')[1];
+      return JSON.parse(atob(payload));
+    } catch {
+      return null;
+    }
+  }
+}

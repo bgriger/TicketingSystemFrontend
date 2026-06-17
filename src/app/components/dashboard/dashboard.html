@@ -1,0 +1,100 @@
+<!-- src/app/components/dashboard/dashboard.html -->
+<div class="dashboard">
+  <header class="dashboard-header">
+    <h1>Ticketing System</h1>
+    <div class="header-actions">
+      <span class="role-badge">{{ role }}</span>
+      <button class="btn-secondary" (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="dashboard-content">
+    <div class="stats-bar">
+      <div class="stat" (click)="statusFilter = 'all'">
+        <span class="stat-count">{{ ticketCounts.total }}</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat" (click)="statusFilter = 'Open'">
+        <span class="stat-count">{{ ticketCounts.open }}</span>
+        <span class="stat-label">Open</span>
+      </div>
+      <div class="stat" (click)="statusFilter = 'InProgress'">
+        <span class="stat-count">{{ ticketCounts.inProgress }}</span>
+        <span class="stat-label">In Progress</span>
+      </div>
+      <div class="stat escalated" (click)="statusFilter = 'escalated'">
+        <span class="stat-count">{{ ticketCounts.escalated }}</span>
+        <span class="stat-label">Escalated</span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn-primary" (click)="openCreateForm()">New Ticket</button>
+      <button *ngIf="role === 'Admin'" class="btn-secondary" routerLink="/admin">
+        Admin Panel
+      </button>
+    </div>
+
+    <div class="create-form" *ngIf="showCreateForm">
+      <h2>Create Ticket</h2>
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" [(ngModel)]="newTicket.title" placeholder="Brief summary of the issue" />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea [(ngModel)]="newTicket.description" rows="4" placeholder="Detailed description"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category</label>
+          <select [(ngModel)]="newTicket.categoryId">
+            <option [value]="0" disabled>Select category</option>
+            <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Priority</label>
+          <select [(ngModel)]="newTicket.priority">
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" (click)="submitTicket()">Submit</button>
+        <button class="btn-secondary" (click)="cancelCreate()">Cancel</button>
+      </div>
+    </div>
+
+    <div class="ticket-list">
+      <div
+        class="ticket-card"
+        *ngFor="let ticket of filteredTickets"
+        (click)="viewTicket(ticket.id)"
+        [class.escalated]="ticket.isEscalated"
+      >
+        <div class="ticket-header">
+          <span class="ticket-id">#{{ ticket.id }}</span>
+          <span class="badge" [ngClass]="getPriorityClass(ticket.priority)">{{ ticket.priority }}</span>
+        </div>
+        <h3 class="ticket-title">{{ ticket.title }}</h3>
+        <div class="ticket-meta">
+          <span class="badge" [ngClass]="getStatusClass(ticket.status)">{{ ticket.status }}</span>
+          <span class="category">{{ ticket.categoryName }}</span>
+          <span class="assignee" *ngIf="ticket.assignedAgentName">{{ ticket.assignedAgentName }}</span>
+          <span class="assignee unassigned" *ngIf="!ticket.assignedAgentName">Unassigned</span>
+        </div>
+        <div class="sla-warning" *ngIf="isOverdue(ticket)">
+          SLA Breached
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="filteredTickets.length === 0">
+      <p>No tickets found</p>
+    </div>
+  </div>
+</div>

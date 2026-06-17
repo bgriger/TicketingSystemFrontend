@@ -1,3 +1,25 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './guards/auth-guard';
+import { roleGuard } from './guards/role-guard';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  { path: 'login', loadComponent: () => import('./components/login/login').then(m => m.LoginComponent) },
+  { path: 'change-password', loadComponent: () => import('./components/change-password/change-password').then(m => m.ChangePasswordComponent) },
+  {
+    path: 'dashboard',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/dashboard/dashboard').then(m => m.DashboardComponent)
+  },
+  {
+    path: 'tickets/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/ticket-detail/ticket-detail').then(m => m.TicketDetailComponent)
+  },
+  {
+    path: 'admin',
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    loadComponent: () => import('./components/admin/admin').then(m => m.AdminComponent)
+  },
+  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+  { path: '**', redirectTo: 'dashboard' }
+];
