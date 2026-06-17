@@ -1,5 +1,4 @@
-// src/app/components/admin/admin.ts
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -14,92 +13,134 @@ import { TicketService, Category } from '../../services/ticket';
   styleUrl: './admin.scss'
 })
 export class AdminComponent implements OnInit {
-  activeTab = 'users';
-  users: User[] = [];
-  teams: Team[] = [];
-  categories: Category[] = [];
-  slaPolicies: SlaPolicy[] = [];
+  activeTab = signal('users');
+  users = signal<User[]>([]);
+  teams = signal<Team[]>([]);
+  categories = signal<Category[]>([]);
+  slaPolicies = signal<SlaPolicy[]>([]);
+  showCreateUser = signal(false);
+  showCreateTeam = signal(false);
+  showCreateCategory = signal(false);
+  tempPassword = signal('');
+  editingUserId = signal<number | null>(null);
+  editUser = signal({ firstName: '', lastName: '', role: '', teamId: 0 });
 
-  showCreateUser = false;
-  showCreateTeam = false;
-  showCreateCategory = false;
-  tempPassword = '';
-
-  newUser: CreateUserRequest = {
+  newUser = signal<CreateUserRequest>({
     firstName: '',
     lastName: '',
     email: '',
     role: 'Agent',
     teamId: 0
-  };
+  });
 
-  newTeam = { name: '', categoryId: 0 };
-  newCategory = { name: '' };
+  newTeam = signal({ name: '', categoryId: 0 });
+  newCategory = signal({ name: '' });
 
   constructor(
     private adminService: AdminService,
     private ticketService: TicketService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.loadAll();
   }
 
   loadAll() {
-    this.adminService.getUsers().subscribe({ next: (u) => this.users = u });
-    this.adminService.getTeams().subscribe({ next: (t) => this.teams = t });
-    this.ticketService.getCategories().subscribe({ next: (c) => this.categories = c });
-    this.adminService.getSlaPolicies().subscribe({ next: (s) => this.slaPolicies = s });
+    this.adminService.getUsers().subscribe({ next: (u) => this.users.set(u) });
+    this.adminService.getTeams().subscribe({ next: (t) => this.teams.set(t) });
+    this.ticketService.getCategories().subscribe({ next: (c) => this.categories.set(c) });
+    this.adminService.getSlaPolicies().subscribe({ next: (s) => this.slaPolicies.set(s) });
   }
 
   createUser() {
-    if (!this.newUser.firstName || !this.newUser.email || !this.newUser.teamId) return;
+    const user = this.newUser();
+    if (!user.firstName || !user.email || !user.teamId) return;
 
-    this.adminService.createUser(this.newUser).subscribe({
+    this.adminService.createUser(user).subscribe({
       next: (response) => {
-        this.tempPassword = response.temporaryPassword;
-        this.users.push(response.user);
-        this.newUser = { firstName: '', lastName: '', email: '', role: 'Agent', teamId: 0 };
-        this.showCreateUser = false;
+        this.tempPassword.set(response.temporaryPassword);
+        this.users.update(prev => [...prev, response.user]);
+        this.newUser.set({ firstName: '', lastName: '', email: '', role: 'Agent', teamId: 0 });
+        this.showCreateUser.set(false);
       }
     });
   }
 
   createTeam() {
-    if (!this.newTeam.name || !this.newTeam.categoryId) return;
+    const team = this.newTeam();
+    if (!team.name || !team.categoryId) return;
 
-    this.adminService.createTeam(this.newTeam).subscribe({
-      next: (team) => {
-        this.teams.push(team);
-        this.newTeam = { name: '', categoryId: 0 };
-        this.showCreateTeam = false;
+    this.adminService.createTeam(team).subscribe({
+      next: (t) => {
+        this.teams.update(prev => [...prev, t]);
+        this.newTeam.set({ name: '', categoryId: 0 });
+        this.showCreateTeam.set(false);
+      }
+    });
+  }
+
+  onRoleChange(role: string) {
+    const updated = { ...this.newUser(), role };
+    if (role === 'Admin') {
+      const adminTeam = this.teams().find(t => t.name === 'Admin');
+      if (adminTeam) updated.teamId = adminTeam.id;
+    }
+    this.newUser.set(updated);
+  }
+
+  startEditUser(user: User) {
+    if (user.role === 'Admin') return;
+    this.editingUserId.set(user.id);
+    this.editUser.set({
+      firstName: user.firstName,
+      lastName: user.lastName,
+      role: user.role,
+      teamId: user.teamId
+    });
+  }
+
+  cancelEditUser() {
+    this.editingUserId.set(null);
+  }
+
+
+
+  saveUser() {
+    const id = this.editingUserId();
+    if (!id) return;
+
+    this.adminService.updateUser(id, this.editUser()).subscribe({
+      next: (updated) => {
+        this.users.update(prev => prev.map(u => u.id === id ? updated : u));
+        this.editingUserId.set(null);
       }
     });
   }
 
   createCategory() {
-  if (!this.newCategory.name) return;
+    const cat = this.newCategory();
+    if (!cat.name) return;
 
-  this.ticketService.createCategory(this.newCategory.name).subscribe({
-    next: (cat) => {
-      this.categories.push(cat);
-      this.newCategory = { name: '' };
-      this.showCreateCategory = false;
-    }
-  });
-}
+    this.ticketService.createCategory(cat.name).subscribe({
+      next: (c) => {
+        this.categories.update(prev => [...prev, c]);
+        this.newCategory.set({ name: '' });
+        this.showCreateCategory.set(false);
+      }
+    });
+  }
 
   updateSlaPolicy(policy: SlaPolicy) {
     this.adminService.updateSlaPolicy(policy.id, policy.priority, policy.resolutionTimeMinutes).subscribe();
   }
 
   dismissTempPassword() {
-    this.tempPassword = '';
+    this.tempPassword.set('');
   }
 
   getTeamName(teamId: number): string {
-    return this.teams.find(t => t.id === teamId)?.name ?? 'Unknown';
+    return this.teams().find(t => t.id === teamId)?.name ?? 'Unknown';
   }
 
   goBack() {

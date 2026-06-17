@@ -61,6 +61,10 @@ export class AdminService {
     return this.http.get<Team[]>(`${environment.apiUrl}/Teams`);
   }
 
+  updateUser(id: number, request: { firstName: string, lastName: string, role: string, teamId: number }) {
+    return this.http.put<User>(`${environment.apiUrl}/Users/${id}`, request);
+  }
+
   createTeam(request: CreateTeamRequest) {
     return this.http.post<Team>(`${environment.apiUrl}/Teams`, request);
   }

@@ -19,6 +19,7 @@ export class TicketDetailComponent implements OnInit {
   newComment = signal('');
   isInternal = signal(false);
   editing = signal(false);
+  availableAgents = signal<{ id: number, firstName: string, lastName: string }[]>([]);
 
   editForm = signal<UpdateTicketRequest>({
     status: '',
@@ -36,7 +37,7 @@ export class TicketDetailComponent implements OnInit {
     private router: Router,
     private ticketService: TicketService,
     private authService: AuthService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.role.set(this.authService.getRole());
@@ -53,6 +54,9 @@ export class TicketDetailComponent implements OnInit {
           status: ticket.status,
           priority: ticket.priority,
           assignedAgentId: ticket.assignedAgentId
+        });
+        this.ticketService.getAgentsByCategory(ticket.categoryId).subscribe({
+          next: (agents) => this.availableAgents.set(agents)
         });
       },
       error: () => this.router.navigate(['/dashboard'])

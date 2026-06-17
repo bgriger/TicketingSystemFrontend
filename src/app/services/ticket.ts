@@ -75,6 +75,12 @@ export class TicketService {
         return this.http.post<Category>(`${environment.apiUrl}/Categories`, { name });
     }
 
+    getAgentsByCategory(categoryId: number) {
+        return this.http.get<{ id: number, firstName: string, lastName: string }[]>(
+            `${environment.apiUrl}/Users/by-category/${categoryId}`
+        );
+    }
+
     getComments(ticketId: number) {
         return this.http.get<TicketComment[]>(`${environment.apiUrl}/Tickets/${ticketId}/comments`);
     }
