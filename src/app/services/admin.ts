@@ -9,6 +9,7 @@ export interface User {
   email: string;
   role: string;
   teamId: number;
+  isSuperAdmin: boolean;
 }
 
 export interface CreateUserRequest {
@@ -16,7 +17,7 @@ export interface CreateUserRequest {
   lastName: string;
   email: string;
   role: string;
-  teamId: number;
+  teamId: number | null;
 }
 
 export interface CreateUserResponse {

@@ -54,18 +54,19 @@ export class AdminComponent implements OnInit {
   }
 
   createUser() {
-    const user = this.newUser();
-    if (!user.firstName || !user.email || !user.teamId) return;
+  const user = this.newUser();
+  if (!user.firstName || !user.email) return;
+  if (user.role !== 'Requester' && !user.teamId) return;
 
-    this.adminService.createUser(user).subscribe({
-      next: (response) => {
-        this.tempPassword.set(response.temporaryPassword);
-        this.users.update(prev => [...prev, response.user]);
-        this.newUser.set({ firstName: '', lastName: '', email: '', role: 'Agent', teamId: 0 });
-        this.showCreateUser.set(false);
-      }
-    });
-  }
+  this.adminService.createUser(user).subscribe({
+    next: (response) => {
+      this.tempPassword.set(response.temporaryPassword);
+      this.users.update(prev => [...prev, response.user]);
+      this.newUser.set({ firstName: '', lastName: '', email: '', role: 'Requester', teamId: null });
+      this.showCreateUser.set(false);
+    }
+  });
+}
 
   createTeam() {
     const team = this.newTeam();
@@ -85,6 +86,8 @@ export class AdminComponent implements OnInit {
     if (role === 'Admin') {
       const adminTeam = this.teams().find(t => t.name === 'Admin');
       if (adminTeam) updated.teamId = adminTeam.id;
+    } else if (role === 'Requester') {
+      updated.teamId = null;
     }
     this.newUser.set(updated);
   }
@@ -139,9 +142,10 @@ export class AdminComponent implements OnInit {
     this.tempPassword.set('');
   }
 
-  getTeamName(teamId: number): string {
-    return this.teams().find(t => t.id === teamId)?.name ?? 'Unknown';
-  }
+  getTeamName(teamId: number | null): string {
+  if (!teamId) return '—';
+  return this.teams().find(t => t.id === teamId)?.name ?? 'Unknown';
+}
 
   goBack() {
     this.router.navigate(['/dashboard']);

@@ -92,7 +92,8 @@ export class TicketService {
         });
     }
 
-    getCategories() {
-        return this.http.get<Category[]>(`${environment.apiUrl}/Categories`);
+    getCategories(assignableOnly: boolean = false) {
+        const params = assignableOnly ? '?assignableOnly=true' : '';
+        return this.http.get<Category[]>(`${environment.apiUrl}/Categories${params}`);
     }
 }

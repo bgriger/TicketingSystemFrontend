@@ -28,33 +28,38 @@ export class DashboardComponent implements OnInit {
   });
 
   filteredTickets = computed(() => {
-    const filter = this.statusFilter();
-    const tickets = this.tickets();
-    if (filter === 'all') return tickets;
-    if (filter === 'escalated') return tickets.filter(t => t.isEscalated);
-    return tickets.filter(t => t.status === filter);
-  });
+  const filter = this.statusFilter();
+  const tickets = this.tickets();
+
+  if (filter === 'resolved') return tickets.filter(t => t.status === 'Resolved' || t.status === 'Closed');
+  
+  const active = tickets.filter(t => t.status !== 'Resolved' && t.status !== 'Closed');
+  if (filter === 'all') return active;
+  if (filter === 'escalated') return active.filter(t => t.isEscalated);
+  return active.filter(t => t.status === filter);
+});
 
   ticketCounts = computed(() => {
-    const tickets = this.tickets();
-    return {
-      total: tickets.length,
-      open: tickets.filter(t => t.status === 'Open').length,
-      inProgress: tickets.filter(t => t.status === 'InProgress').length,
-      escalated: tickets.filter(t => t.isEscalated).length
-    };
-  });
+  const tickets = this.tickets();
+  return {
+    open: tickets.filter(t => t.status === 'Open').length,
+    waiting: tickets.filter(t => t.status === 'Waiting').length,
+    inProgress: tickets.filter(t => t.status === 'InProgress').length,
+    escalated: tickets.filter(t => t.isEscalated && t.status !== 'Resolved' && t.status !== 'Closed').length,
+    resolved: tickets.filter(t => t.status === 'Resolved' || t.status === 'Closed').length
+  };
+});
 
   constructor(
     private ticketService: TicketService,
     private authService: AuthService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.role.set(this.authService.getRole());
     this.loadTickets();
-    this.ticketService.getCategories().subscribe({
+    this.ticketService.getCategories(true).subscribe({
       next: (categories) => this.categories.set(categories)
     });
   }
