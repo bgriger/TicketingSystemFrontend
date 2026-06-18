@@ -48,7 +48,7 @@ export interface SlaPolicy {
   providedIn: 'root'
 })
 export class AdminService {
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getUsers() {
     return this.http.get<User[]>(`${environment.apiUrl}/Users`);
@@ -56,6 +56,10 @@ export class AdminService {
 
   createUser(request: CreateUserRequest) {
     return this.http.post<CreateUserResponse>(`${environment.apiUrl}/Users`, request);
+  }
+
+  deleteUser(id: number) {
+    return this.http.delete(`${environment.apiUrl}/Users/${id}`);
   }
 
   getTeams() {

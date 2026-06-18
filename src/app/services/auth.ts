@@ -73,7 +73,7 @@ export class AuthService {
 
   mustChangePassword(): boolean {
     const payload = this.decodeToken();
-    return payload?.['MustChangePassword'] === 'True';
+    return payload?.['MustChangePassword']?.toLowerCase() === 'true';
   }
 
   isLoggedIn(): boolean {

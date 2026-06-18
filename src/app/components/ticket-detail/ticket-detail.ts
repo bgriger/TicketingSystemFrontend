@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { Component, OnInit, signal} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -18,19 +18,46 @@ export class TicketDetailComponent implements OnInit {
   role = signal<string | null>('');
   newComment = signal('');
   isInternal = signal(false);
-  editing = signal(false);
+  editingField = signal<string | null>(null);
   availableAgents = signal<{ id: number, firstName: string, lastName: string }[]>([]);
 
-  editForm = signal<UpdateTicketRequest>({
-    status: '',
-    priority: '',
-    assignedAgentId: null
-  });
+  startEdit(field: string) {
+    if (field === 'assignedAgentId' && this.role() === 'Agent') return;
+    if (field === 'status' && !this.ticket()?.assignedAgentId) return;
+    this.editingField.set(field);
+  }
 
-  canEdit = computed(() => {
-    const role = this.role();
-    return role === 'Agent' || role === 'TeamLead' || role === 'Admin';
+  updateField(field: string, value: any) {
+  const ticket = this.ticket();
+  if (!ticket) return;
+
+  const request: UpdateTicketRequest = {
+    status: ticket.status,
+    priority: ticket.priority,
+    assignedAgentId: ticket.assignedAgentId
+  };
+
+  (request as any)[field] = value;
+
+  if (field === 'assignedAgentId' && value != null && request.status === 'Open') {
+    request.status = 'Assigned';
+  }
+
+  if (field === 'assignedAgentId' && value == null && request.status === 'Assigned') {
+    request.status = 'Open';
+  }
+
+  this.ticketService.updateTicket(ticket.id, request).subscribe({
+    next: (updated) => {
+      this.ticket.set(updated);
+      this.editingField.set(null);
+    }
   });
+}
+
+  cancelEdit() {
+    this.editingField.set(null);
+  }
 
   constructor(
     private route: ActivatedRoute,
@@ -50,11 +77,6 @@ export class TicketDetailComponent implements OnInit {
     this.ticketService.getTicket(id).subscribe({
       next: (ticket) => {
         this.ticket.set(ticket);
-        this.editForm.set({
-          status: ticket.status,
-          priority: ticket.priority,
-          assignedAgentId: ticket.assignedAgentId
-        });
         this.ticketService.getAgentsByCategory(ticket.categoryId).subscribe({
           next: (agents) => this.availableAgents.set(agents)
         });
@@ -63,39 +85,13 @@ export class TicketDetailComponent implements OnInit {
     });
   }
 
+
   loadComments(id: number) {
     this.ticketService.getComments(id).subscribe({
       next: (comments) => this.comments.set(comments)
     });
   }
 
-  startEditing() {
-    this.editing.set(true);
-  }
-
-  cancelEditing() {
-    const ticket = this.ticket();
-    if (ticket) {
-      this.editForm.set({
-        status: ticket.status,
-        priority: ticket.priority,
-        assignedAgentId: ticket.assignedAgentId
-      });
-    }
-    this.editing.set(false);
-  }
-
-  saveTicket() {
-    const ticket = this.ticket();
-    if (!ticket) return;
-
-    this.ticketService.updateTicket(ticket.id, this.editForm()).subscribe({
-      next: (updated) => {
-        this.ticket.set(updated);
-        this.editing.set(false);
-      }
-    });
-  }
 
   addComment() {
     const ticket = this.ticket();

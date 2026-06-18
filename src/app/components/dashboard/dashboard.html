@@ -10,13 +10,13 @@
 
   <div class="dashboard-content">
     <div class="stats-bar">
-      <div class="stat" (click)="statusFilter.set('all')">
-        <span class="stat-count">{{ ticketCounts().open + ticketCounts().waiting + ticketCounts().inProgress }}</span>
-        <span class="stat-label">All Active</span>
-      </div>
       <div class="stat" (click)="statusFilter.set('Open')">
         <span class="stat-count">{{ ticketCounts().open }}</span>
         <span class="stat-label">Open</span>
+      </div>
+      <div class="stat" (click)="statusFilter.set('Assigned')">
+        <span class="stat-count">{{ ticketCounts().assigned }}</span>
+        <span class="stat-label">Assigned</span>
       </div>
       <div class="stat" (click)="statusFilter.set('Waiting')">
         <span class="stat-count">{{ ticketCounts().waiting }}</span>
@@ -93,8 +93,10 @@
           <span class="assignee unassigned">Unassigned</span>
           }
         </div>
-        @if (isOverdue(ticket)) {
-        <div class="sla-warning">SLA Breached</div>
+        @if (getTimeRemaining(ticket)) {
+        <div class="sla-timer" [class.overdue]="isOverdue(ticket)">
+          {{ isOverdue(ticket) ? 'SLA Breached' : getTimeRemaining(ticket) + ' remaining' }}
+        </div>
         }
       </div>
       }

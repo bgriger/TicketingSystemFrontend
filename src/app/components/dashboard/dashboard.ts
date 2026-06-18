@@ -18,7 +18,7 @@ export class DashboardComponent implements OnInit {
   categories = signal<Category[]>([]);
   role = signal<string | null>('');
   showCreateForm = signal(false);
-  statusFilter = signal('all');
+  statusFilter = signal('Open');
 
   newTicket = signal({
     title: '',
@@ -28,33 +28,49 @@ export class DashboardComponent implements OnInit {
   });
 
   filteredTickets = computed(() => {
-  const filter = this.statusFilter();
-  const tickets = this.tickets();
+    const filter = this.statusFilter();
+    const tickets = this.tickets();
+    const now = this.now();
 
-  if (filter === 'resolved') return tickets.filter(t => t.status === 'Resolved' || t.status === 'Closed');
-  
-  const active = tickets.filter(t => t.status !== 'Resolved' && t.status !== 'Closed');
-  if (filter === 'all') return active;
-  if (filter === 'escalated') return active.filter(t => t.isEscalated);
-  return active.filter(t => t.status === filter);
-});
+    let result: Ticket[];
+
+    if (filter === 'resolved') {
+      result = tickets.filter(t => t.status === 'Resolved' || t.status === 'Closed');
+    } else if (filter === 'escalated') {
+      result = tickets.filter(t => t.isEscalated && t.status !== 'Resolved' && t.status !== 'Closed');
+    } else {
+      const active = tickets.filter(t => t.status !== 'Resolved' && t.status !== 'Closed');
+      result = filter === 'all' ? active : active.filter(t => t.status === filter);
+    }
+
+    return result.sort((a, b) => {
+      if (!a.slaDeadline) return 1;
+      if (!b.slaDeadline) return -1;
+      return new Date(a.slaDeadline).getTime() - new Date(b.slaDeadline).getTime();
+    });
+  });
 
   ticketCounts = computed(() => {
-  const tickets = this.tickets();
-  return {
-    open: tickets.filter(t => t.status === 'Open').length,
-    waiting: tickets.filter(t => t.status === 'Waiting').length,
-    inProgress: tickets.filter(t => t.status === 'InProgress').length,
-    escalated: tickets.filter(t => t.isEscalated && t.status !== 'Resolved' && t.status !== 'Closed').length,
-    resolved: tickets.filter(t => t.status === 'Resolved' || t.status === 'Closed').length
-  };
-});
+    const tickets = this.tickets();
+    return {
+      open: tickets.filter(t => t.status === 'Open').length,
+      assigned: tickets.filter(t => t.status === 'Assigned').length,
+      waiting: tickets.filter(t => t.status === 'Waiting').length,
+      inProgress: tickets.filter(t => t.status === 'InProgress').length,
+      escalated: tickets.filter(t => t.isEscalated && t.status !== 'Resolved' && t.status !== 'Closed').length,
+      resolved: tickets.filter(t => t.status === 'Resolved' || t.status === 'Closed').length
+    };
+  });
+
+  private now = signal(new Date());
 
   constructor(
     private ticketService: TicketService,
     private authService: AuthService,
     private router: Router
-  ) { }
+  ) {
+    setInterval(() => this.now.set(new Date()), 60000);
+  }
 
   ngOnInit() {
     this.role.set(this.authService.getRole());
@@ -107,8 +123,20 @@ export class DashboardComponent implements OnInit {
     return `status-${status.toLowerCase()}`;
   }
 
+  getTimeRemaining(ticket: Ticket): string {
+    if (!ticket.slaDeadline || ticket.status === 'Resolved' || ticket.status === 'Closed') return '';
+    const deadline = new Date(ticket.slaDeadline);
+    const diff = deadline.getTime() - this.now().getTime();
+
+    if (diff <= 0) return 'Overdue';
+
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    return `${hours}h ${minutes}m`;
+  }
+
   isOverdue(ticket: Ticket): boolean {
     if (!ticket.slaDeadline || ticket.status === 'Resolved' || ticket.status === 'Closed') return false;
-    return new Date(ticket.slaDeadline) < new Date();
+    return new Date(ticket.slaDeadline) < this.now();
   }
 }

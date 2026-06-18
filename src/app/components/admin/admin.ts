@@ -54,19 +54,19 @@ export class AdminComponent implements OnInit {
   }
 
   createUser() {
-  const user = this.newUser();
-  if (!user.firstName || !user.email) return;
-  if (user.role !== 'Requester' && !user.teamId) return;
+    const user = this.newUser();
+    if (!user.firstName || !user.email) return;
+    if (user.role !== 'Requester' && !user.teamId) return;
 
-  this.adminService.createUser(user).subscribe({
-    next: (response) => {
-      this.tempPassword.set(response.temporaryPassword);
-      this.users.update(prev => [...prev, response.user]);
-      this.newUser.set({ firstName: '', lastName: '', email: '', role: 'Requester', teamId: null });
-      this.showCreateUser.set(false);
-    }
-  });
-}
+    this.adminService.createUser(user).subscribe({
+      next: (response) => {
+        this.tempPassword.set(response.temporaryPassword);
+        this.users.update(prev => [...prev, response.user]);
+        this.newUser.set({ firstName: '', lastName: '', email: '', role: 'Requester', teamId: null });
+        this.showCreateUser.set(false);
+      }
+    });
+  }
 
   createTeam() {
     const team = this.newTeam();
@@ -142,10 +142,24 @@ export class AdminComponent implements OnInit {
     this.tempPassword.set('');
   }
 
+  deactivateUser(userId: number) {
+    if (!confirm('Are you sure you want to deactivate this user?')) return;
+
+    this.adminService.deleteUser(userId).subscribe({
+      next: () => {
+        this.users.update(prev => prev.filter(u => u.id !== userId));
+      }
+    });
+  }
+
   getTeamName(teamId: number | null): string {
-  if (!teamId) return '—';
-  return this.teams().find(t => t.id === teamId)?.name ?? 'Unknown';
-}
+    if (!teamId) return '—';
+    return this.teams().find(t => t.id === teamId)?.name ?? 'Unknown';
+  }
+
+  copyPassword() {
+    navigator.clipboard.writeText(this.tempPassword());
+  }
 
   goBack() {
     this.router.navigate(['/dashboard']);

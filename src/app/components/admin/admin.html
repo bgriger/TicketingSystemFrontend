@@ -1,241 +1,255 @@
 <!-- src/app/components/admin/admin.html -->
 <div class="admin-container">
-  <div class="admin-header">
-    <button class="btn-back" (click)="goBack()">Back to Dashboard</button>
-    <h1>Admin Panel</h1>
-  </div>
+    <div class="admin-header">
+        <button class="btn-back" (click)="goBack()">Back to Dashboard</button>
+        <h1>Admin Panel</h1>
+    </div>
 
-  @if (tempPassword()) {
+    @if (tempPassword()) {
     <div class="temp-password-banner">
-      <strong>Temporary password for new user:</strong> {{ tempPassword() }}
-      <button (click)="dismissTempPassword()">Dismiss</button>
+        <strong>Temporary password:</strong>
+        <code>{{ tempPassword() }}</code>
+        <button (click)="copyPassword()">Copy</button>
+        <button (click)="dismissTempPassword()">Dismiss</button>
     </div>
-  }
+    }
 
-  <div class="tabs">
-    <button [class.active]="activeTab() === 'users'" (click)="activeTab.set('users')">Users</button>
-    <button [class.active]="activeTab() === 'teams'" (click)="activeTab.set('teams')">Teams</button>
-    <button [class.active]="activeTab() === 'categories'" (click)="activeTab.set('categories')">Categories</button>
-    <button [class.active]="activeTab() === 'sla'" (click)="activeTab.set('sla')">SLA Policies</button>
-  </div>
+    <div class="tabs">
+        <button [class.active]="activeTab() === 'users'" (click)="activeTab.set('users')">Users</button>
+        <button [class.active]="activeTab() === 'teams'" (click)="activeTab.set('teams')">Teams</button>
+        <button [class.active]="activeTab() === 'categories'" (click)="activeTab.set('categories')">Categories</button>
+        <button [class.active]="activeTab() === 'sla'" (click)="activeTab.set('sla')">SLA Policies</button>
+    </div>
 
-  @if (activeTab() === 'users') {
+    @if (activeTab() === 'users') {
     <div class="tab-content">
-      <div class="section-header">
-        <h2>Users</h2>
-        <button class="btn-primary" (click)="showCreateUser.set(!showCreateUser())">Add User</button>
-      </div>
-
-      @if (showCreateUser()) {
-        <div class="create-form">
-          <div class="form-row">
-            <div class="form-group">
-              <label>First Name</label>
-              <input type="text" [ngModel]="newUser().firstName" (ngModelChange)="newUser.set({...newUser(), firstName: $event})" />
-            </div>
-            <div class="form-group">
-              <label>Last Name</label>
-              <input type="text" [ngModel]="newUser().lastName" (ngModelChange)="newUser.set({...newUser(), lastName: $event})" />
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Email</label>
-              <input type="email" [ngModel]="newUser().email" (ngModelChange)="newUser.set({...newUser(), email: $event})" />
-            </div>
-            <div class="form-group">
-              <label>Role</label>
-              <select [ngModel]="newUser().role" (ngModelChange)="onRoleChange($event)">
-                <option value="Requester">Requester</option>
-                <option value="Agent">Agent</option>
-                <option value="TeamLead">Team Lead</option>
-                <option value="Admin">Admin</option>
-              </select>
-            </div>
-          </div>
-          @if (newUser().role !== 'Requester') {
-            <div class="form-group">
-              <label>Team</label>
-              <select [ngModel]="newUser().teamId" (ngModelChange)="newUser.set({...newUser(), teamId: $event})">
-                <option [value]="0" disabled>Select team</option>
-                @for (team of teams(); track team.id) {
-                  <option [value]="team.id">{{ team.name }}</option>
-                }
-              </select>
-            </div>
-          }
-          <button class="btn-primary" (click)="createUser()">Create User</button>
+        <div class="section-header">
+            <h2>Users</h2>
+            <button class="btn-primary" (click)="showCreateUser.set(!showCreateUser())">Add User</button>
         </div>
-      }
 
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Team</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (user of users(); track user.id) {
-            @if (editingUserId() === user.id) {
-              <tr>
-                <td>
-                  <input type="text" [ngModel]="editUser().firstName" (ngModelChange)="editUser.set({...editUser(), firstName: $event})" class="inline-input" />
-                  <input type="text" [ngModel]="editUser().lastName" (ngModelChange)="editUser.set({...editUser(), lastName: $event})" class="inline-input" />
-                </td>
-                <td>{{ user.email }}</td>
-                <td>
-                  <select [ngModel]="editUser().role" (ngModelChange)="editUser.set({...editUser(), role: $event})" class="inline-input">
-                    <option value="Requester">Requester</option>
-                    <option value="Agent">Agent</option>
-                    <option value="TeamLead">Team Lead</option>
-                    <option value="Admin">Admin</option>
-                  </select>
-                </td>
-                <td>
-                  <select [ngModel]="editUser().teamId" (ngModelChange)="editUser.set({...editUser(), teamId: $event})" class="inline-input">
+        @if (showCreateUser()) {
+        <div class="create-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" [ngModel]="newUser().firstName"
+                        (ngModelChange)="newUser.set({...newUser(), firstName: $event})" />
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" [ngModel]="newUser().lastName"
+                        (ngModelChange)="newUser.set({...newUser(), lastName: $event})" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" [ngModel]="newUser().email"
+                        (ngModelChange)="newUser.set({...newUser(), email: $event})" />
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select [ngModel]="newUser().role" (ngModelChange)="onRoleChange($event)">
+                        <option value="Requester">Requester</option>
+                        <option value="Agent">Agent</option>
+                        <option value="TeamLead">Team Lead</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+            @if (newUser().role !== 'Requester') {
+            <div class="form-group">
+                <label>Team</label>
+                <select [ngModel]="newUser().teamId" (ngModelChange)="newUser.set({...newUser(), teamId: $event})">
+                    <option [value]="0" disabled>Select team</option>
                     @for (team of teams(); track team.id) {
-                      <option [ngValue]="team.id">{{ team.name }}</option>
+                    <option [value]="team.id">{{ team.name }}</option>
                     }
-                  </select>
-                </td>
-                <td>
-                  <button class="btn-primary" (click)="saveUser()">Save</button>
-                  <button class="btn-secondary" (click)="cancelEditUser()">Cancel</button>
-                </td>
-              </tr>
-            } @else {
-              <tr>
-                <td>{{ user.firstName }} {{ user.lastName }}</td>
-                <td>{{ user.email }}</td>
-                <td><span class="badge role-badge">{{ user.role }}</span></td>
-                <td>{{ getTeamName(user.teamId) }}</td>
-                <td>
-                  @if (!user.isSuperAdmin) {
-                    <button class="btn-secondary" (click)="startEditUser(user)">Edit</button>
-                  }
-                </td>
-              </tr>
+                </select>
+            </div>
             }
-          }
-        </tbody>
-      </table>
-    </div>
-  }
+            <button class="btn-primary" (click)="createUser()">Create User</button>
+        </div>
+        }
 
-  @if (activeTab() === 'teams') {
-    <div class="tab-content">
-      <div class="section-header">
-        <h2>Teams</h2>
-        <button class="btn-primary" (click)="showCreateTeam.set(!showCreateTeam())">Add Team</button>
-      </div>
-
-      @if (showCreateTeam()) {
-        <div class="create-form">
-          <div class="form-row">
-            <div class="form-group">
-              <label>Team Name</label>
-              <input type="text" [ngModel]="newTeam().name" (ngModelChange)="newTeam.set({...newTeam(), name: $event})" />
-            </div>
-            <div class="form-group">
-              <label>Category</label>
-              <select [ngModel]="newTeam().categoryId" (ngModelChange)="newTeam.set({...newTeam(), categoryId: $event})">
-                <option [value]="0" disabled>Select category</option>
-                @for (cat of categories(); track cat.id) {
-                  <option [value]="cat.id">{{ cat.name }}</option>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Team</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (user of users(); track user.id) {
+                @if (editingUserId() === user.id) {
+                <tr>
+                    <td>
+                        <input type="text" [ngModel]="editUser().firstName"
+                            (ngModelChange)="editUser.set({...editUser(), firstName: $event})" class="inline-input" />
+                        <input type="text" [ngModel]="editUser().lastName"
+                            (ngModelChange)="editUser.set({...editUser(), lastName: $event})" class="inline-input" />
+                    </td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        <select [ngModel]="editUser().role"
+                            (ngModelChange)="editUser.set({...editUser(), role: $event})" class="inline-input">
+                            <option value="Requester">Requester</option>
+                            <option value="Agent">Agent</option>
+                            <option value="TeamLead">Team Lead</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </td>
+                    <td>
+                        <select [ngModel]="editUser().teamId"
+                            (ngModelChange)="editUser.set({...editUser(), teamId: $event})" class="inline-input">
+                            @for (team of teams(); track team.id) {
+                            <option [ngValue]="team.id">{{ team.name }}</option>
+                            }
+                        </select>
+                    </td>
+                    <td>
+                        <button class="btn-primary" (click)="saveUser()">Save</button>
+                        <button class="btn-secondary" (click)="cancelEditUser()">Cancel</button>
+                    </td>
+                </tr>
+                } @else {
+                <tr>
+                    <td>{{ user.firstName }} {{ user.lastName }}</td>
+                    <td>{{ user.email }}</td>
+                    <td><span class="badge role-badge">{{ user.role }}</span></td>
+                    <td>{{ getTeamName(user.teamId) }}</td>
+                    <td>
+                        @if (!user.isSuperAdmin) {
+                        <button class="btn-secondary" (click)="startEditUser(user)">Edit</button>
+                        <button class="btn-danger" (click)="deactivateUser(user.id)">Deactivate</button>
+                        }
+                    </td>
+                </tr>
                 }
-              </select>
-            </div>
-          </div>
-          <button class="btn-primary" (click)="createTeam()">Create Team</button>
-        </div>
-      }
-
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Category</th>
-            <th>Members</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (team of teams(); track team.id) {
-            <tr>
-              <td>{{ team.name }}</td>
-              <td>{{ team.categoryName }}</td>
-              <td>{{ team.memberCount }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+                }
+            </tbody>
+        </table>
     </div>
-  }
+    }
 
-  @if (activeTab() === 'categories') {
+    @if (activeTab() === 'teams') {
     <div class="tab-content">
-      <div class="section-header">
-        <h2>Categories</h2>
-        <button class="btn-primary" (click)="showCreateCategory.set(!showCreateCategory())">Add Category</button>
-      </div>
+        <div class="section-header">
+            <h2>Teams</h2>
+            <button class="btn-primary" (click)="showCreateTeam.set(!showCreateTeam())">Add Team</button>
+        </div>
 
-      @if (showCreateCategory()) {
+        @if (showCreateTeam()) {
         <div class="create-form">
-          <div class="form-row">
-            <div class="form-group">
-              <label>Category Name</label>
-              <input type="text" [ngModel]="newCategory().name" (ngModelChange)="newCategory.set({...newCategory(), name: $event})" />
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Team Name</label>
+                    <input type="text" [ngModel]="newTeam().name"
+                        (ngModelChange)="newTeam.set({...newTeam(), name: $event})" />
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select [ngModel]="newTeam().categoryId"
+                        (ngModelChange)="newTeam.set({...newTeam(), categoryId: $event})">
+                        <option [value]="0" disabled>Select category</option>
+                        @for (cat of categories(); track cat.id) {
+                        <option [value]="cat.id">{{ cat.name }}</option>
+                        }
+                    </select>
+                </div>
             </div>
-          </div>
-          <button class="btn-primary" (click)="createCategory()">Create Category</button>
+            <button class="btn-primary" (click)="createTeam()">Create Team</button>
         </div>
-      }
+        }
 
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (cat of categories(); track cat.id) {
-            <tr>
-              <td>{{ cat.name }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Members</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (team of teams(); track team.id) {
+                <tr>
+                    <td>{{ team.name }}</td>
+                    <td>{{ team.categoryName }}</td>
+                    <td>{{ team.memberCount }}</td>
+                </tr>
+                }
+            </tbody>
+        </table>
     </div>
-  }
+    }
 
-  @if (activeTab() === 'sla') {
+    @if (activeTab() === 'categories') {
     <div class="tab-content">
-      <h2>SLA Policies</h2>
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Priority</th>
-            <th>Resolution Time (minutes)</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (policy of slaPolicies(); track policy.id) {
-            <tr>
-              <td>{{ policy.priority }}</td>
-              <td>
-                <input type="number" [ngModel]="policy.resolutionTimeMinutes" (ngModelChange)="policy.resolutionTimeMinutes = $event" class="inline-input" />
-              </td>
-              <td>
-                <button class="btn-secondary" (click)="updateSlaPolicy(policy)">Save</button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+        <div class="section-header">
+            <h2>Categories</h2>
+            <button class="btn-primary" (click)="showCreateCategory.set(!showCreateCategory())">Add Category</button>
+        </div>
+
+        @if (showCreateCategory()) {
+        <div class="create-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Category Name</label>
+                    <input type="text" [ngModel]="newCategory().name"
+                        (ngModelChange)="newCategory.set({...newCategory(), name: $event})" />
+                </div>
+            </div>
+            <button class="btn-primary" (click)="createCategory()">Create Category</button>
+        </div>
+        }
+
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (cat of categories(); track cat.id) {
+                <tr>
+                    <td>{{ cat.name }}</td>
+                </tr>
+                }
+            </tbody>
+        </table>
     </div>
-  }
+    }
+
+    @if (activeTab() === 'sla') {
+    <div class="tab-content">
+        <h2>SLA Policies</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Priority</th>
+                    <th>Resolution Time (minutes)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (policy of slaPolicies(); track policy.id) {
+                <tr>
+                    <td>{{ policy.priority }}</td>
+                    <td>
+                        <input type="number" [ngModel]="policy.resolutionTimeMinutes"
+                            (ngModelChange)="policy.resolutionTimeMinutes = $event" class="inline-input" />
+                    </td>
+                    <td>
+                        <button class="btn-secondary" (click)="updateSlaPolicy(policy)">Save</button>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
 </div>

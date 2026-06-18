@@ -55,72 +55,65 @@
                 </div>
             </div>
         </div>
-
         <div class="sidebar">
             <div class="sidebar-card">
                 <h3>Details</h3>
 
-                @if (!editing()) {
                 <div class="detail-row">
                     <span class="label">Status</span>
-                    <span class="badge" [ngClass]="'status-' + ticket()!.status.toLowerCase()">{{ ticket()!.status
-                        }}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="label">Priority</span>
-                    <span class="badge" [ngClass]="'priority-' + ticket()!.priority.toLowerCase()">{{ ticket()!.priority
-                        }}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="label">Assigned To</span>
-                    <span>{{ ticket()!.assignedAgentName || 'Unassigned' }}</span>
-                </div>
-                } @else {
-                <div class="edit-fields">
-                    <div class="form-group">
-                        <label>Status</label>
-                        <select [ngModel]="editForm().status"
-                            (ngModelChange)="editForm.set({...editForm(), status: $event})">
-                            <option value="Open">Open</option>
-                            <option value="InProgress">In Progress</option>
-                            <option value="Waiting">Waiting</option>
-                            <option value="Resolved">Resolved</option>
-                            <option value="Closed">Closed</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Priority</label>
-                        <select [ngModel]="editForm().priority"
-                            (ngModelChange)="editForm.set({...editForm(), priority: $event})">
-                            <option value="Low">Low</option>
-                            <option value="Medium">Medium</option>
-                            <option value="High">High</option>
-                            <option value="Critical">Critical</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Assigned Agent</label>
-                        <select [ngModel]="editForm().assignedAgentId"
-                            (ngModelChange)="editForm.set({...editForm(), assignedAgentId: $event})">
-                            <option [ngValue]="null">Unassigned</option>
-                            @for (agent of availableAgents(); track agent.id) {
-                            <option [ngValue]="agent.id">{{ agent.firstName }} {{ agent.lastName }}</option>
-                            }
-                        </select>
-                    </div>
-                </div>
-                }
-
-                @if (canEdit()) {
-                <div class="sidebar-actions">
-                    @if (!editing()) {
-                    <button class="btn-secondary" (click)="startEditing()">Edit</button>
+                    @if (editingField() === 'status') {
+                    <select [ngModel]="ticket()!.status" (ngModelChange)="updateField('status', $event)"
+                        (blur)="cancelEdit()">
+                        <option value="Open">Open</option>
+                        <option value="Assigned">Assigned</option>
+                        <option value="InProgress">In Progress</option>
+                        <option value="Waiting">Waiting</option>
+                        <option value="Resolved">Resolved</option>
+                        <option value="Closed">Closed</option>
+                    </select>
                     } @else {
-                    <button class="btn-primary" (click)="saveTicket()">Save</button>
-                    <button class="btn-secondary" (click)="cancelEditing()">Cancel</button>
+                    <span class="badge editable" [ngClass]="'status-' + ticket()!.status.toLowerCase()"
+                        [class.locked]="!ticket()!.assignedAgentId" (click)="startEdit('status')">
+                        {{ ticket()!.status }}
+                    </span>
                     }
                 </div>
-                }
+
+                <div class="detail-row">
+                    <span class="label">Priority</span>
+                    @if (editingField() === 'priority') {
+                    <select [ngModel]="ticket()!.priority" (ngModelChange)="updateField('priority', $event)"
+                        (blur)="cancelEdit()">
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+                    } @else {
+                    <span class="badge editable" [ngClass]="'priority-' + ticket()!.priority.toLowerCase()"
+                        (click)="startEdit('priority')">
+                        {{ ticket()!.priority }}
+                    </span>
+                    }
+                </div>
+
+                <div class="detail-row">
+                    <span class="label">Assigned To</span>
+                    @if (editingField() === 'assignedAgentId') {
+                    <select [ngModel]="ticket()!.assignedAgentId"
+                        (ngModelChange)="updateField('assignedAgentId', $event)" (blur)="cancelEdit()">
+                        <option [ngValue]="null">Unassigned</option>
+                        @for (agent of availableAgents(); track agent.id) {
+                        <option [ngValue]="agent.id">{{ agent.firstName }} {{ agent.lastName }}</option>
+                        }
+                    </select>
+                    } @else {
+                    <span class="editable-text" [class.disabled]="role() === 'Agent'"
+                        (click)="startEdit('assignedAgentId')">
+                        {{ ticket()!.assignedAgentName || 'Unassigned' }}
+                    </span>
+                    }
+                </div>
             </div>
 
             <div class="sidebar-card">

@@ -1,7 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
+
 
 @Component({
   selector: 'app-change-password',
@@ -17,32 +18,49 @@ export class ChangePasswordComponent {
   error = signal('');
   forcedChange = signal(false);
 
+  passwordRequirements = computed(() => {
+    const pwd = this.newPassword();
+    return {
+      minLength: pwd.length >= 8,
+      uppercase: /[A-Z]/.test(pwd),
+      lowercase: /[a-z]/.test(pwd),
+      number: /[0-9]/.test(pwd),
+      special: /[^a-zA-Z0-9]/.test(pwd)
+    };
+  });
+
+  passwordValid = computed(() => {
+    const req = this.passwordRequirements();
+    return req.minLength && req.uppercase && req.lowercase && req.number && req.special;
+  });
+
+  passwordsMatch = computed(() => {
+    const confirm = this.confirmPassword();
+    if (!confirm) return true;
+    return this.newPassword() === confirm;
+  });
+
   constructor(private authService: AuthService, private router: Router) {
-  this.forcedChange.set(this.authService.mustChangePassword());
-}
+    this.forcedChange.set(this.authService.mustChangePassword());
+  }
 
   onSubmit() {
-  this.error.set('');
+    this.error.set('');
 
-  if (this.newPassword() !== this.confirmPassword()) {
-    this.error.set('Passwords do not match');
-    return;
-  }
-
-  if (this.newPassword().length < 8) {
-    this.error.set('Password must be at least 8 characters');
-    return;
-  }
-
-  const currentPwd = this.forcedChange() ? '' : this.currentPassword();
-
-  this.authService.changePassword(currentPwd, this.newPassword()).subscribe({
-    next: () => {
-      this.router.navigate(['/dashboard']);
-    },
-    error: () => {
-      this.error.set('Current password is incorrect');
+    if (this.newPassword() !== this.confirmPassword()) {
+      this.error.set('Passwords do not match');
+      return;
     }
-  });
-}
+
+    const currentPwd = this.forcedChange() ? '' : this.currentPassword();
+
+    this.authService.changePassword(currentPwd, this.newPassword()).subscribe({
+      next: () => {
+        this.router.navigate(['/dashboard']);
+      },
+      error: (err) => {
+        this.error.set(err.error?.message || 'An error occurred');
+      }
+    });
+  }
 }
