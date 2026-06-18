@@ -1,55 +1,53 @@
-// src/app/components/admin/admin.scss
 .admin-container {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: var(--bg-primary);
   padding: 1.5rem 2rem;
   max-width: 960px;
   margin: 0 auto;
-}
-
-.admin-header {
-  margin-bottom: 1.5rem;
-
-  .btn-back {
-    background: none;
-    border: none;
-    color: #4a90d9;
-    cursor: pointer;
-    padding: 0;
-    margin-bottom: 0.5rem;
-    font-size: 0.9rem;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
 
   h1 {
     font-size: 1.5rem;
-    color: #333;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    font-weight: 700;
   }
 }
 
 .temp-password-banner {
-  background: #e8f5e9;
-  border: 1px solid #a5d6a7;
+  background: var(--success-bg);
+  border: 1px solid var(--success);
   padding: 1rem 1.25rem;
-  border-radius: 8px;
+  border-radius: 10px;
   margin-bottom: 1.5rem;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 0.75rem;
   font-size: 0.9rem;
+  color: var(--text-primary);
+
+  code {
+    background: var(--bg-input);
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.9rem;
+    border: 1px solid var(--border-color);
+  }
 
   button {
+    padding: 0.35rem 0.75rem;
     background: none;
-    border: none;
-    color: #2e7d32;
+    border: 1px solid var(--success);
+    color: var(--success);
+    border-radius: 4px;
     cursor: pointer;
+    font-size: 0.8rem;
     font-weight: 500;
+    transition: background-color 0.2s;
 
     &:hover {
-      text-decoration: underline;
+      background: var(--success);
+      color: white;
     }
   }
 }
@@ -58,7 +56,7 @@
   display: flex;
   gap: 0;
   margin-bottom: 1.5rem;
-  border-bottom: 2px solid #ddd;
+  border-bottom: 2px solid var(--border-color);
 
   button {
     padding: 0.75rem 1.25rem;
@@ -67,18 +65,17 @@
     border-bottom: 2px solid transparent;
     margin-bottom: -2px;
     cursor: pointer;
-    color: #666;
+    color: var(--text-muted);
     font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.2s, border-color 0.2s;
 
     &.active {
-      color: #4a90d9;
-      border-bottom-color: #4a90d9;
-      font-weight: 500;
+      color: var(--accent);
+      border-bottom-color: var(--accent);
     }
 
-    &:hover {
-      color: #333;
-    }
+    &:hover { color: var(--text-primary); }
   }
 }
 
@@ -90,24 +87,23 @@
 
   h2 {
     font-size: 1.1rem;
-    color: #333;
+    color: var(--text-primary);
+    font-weight: 600;
   }
 }
 
 .create-form {
-  background: white;
+  background: var(--bg-card);
   padding: 1.25rem;
-  border-radius: 8px;
+  border-radius: 10px;
   margin-bottom: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px var(--shadow);
+  border: 1px solid var(--border-light);
 
   .form-row {
     display: flex;
     gap: 1rem;
-
-    .form-group {
-      flex: 1;
-    }
+    .form-group { flex: 1; }
   }
 }
 
@@ -116,121 +112,125 @@
 
   label {
     display: block;
-    margin-bottom: 0.25rem;
-    color: #555;
+    margin-bottom: 0.3rem;
+    color: var(--text-secondary);
     font-size: 0.85rem;
+    font-weight: 500;
   }
 
-  input,
-  select {
+  input, select {
     width: 100%;
-    padding: 0.5rem;
-    border: 1px solid #ddd;
-    border-radius: 4px;
+    padding: 0.5rem 0.625rem;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
     font-size: 0.9rem;
     box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
 
     &:focus {
       outline: none;
-      border-color: #4a90d9;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-bg);
     }
   }
 }
 
 .data-table {
   width: 100%;
-  background: white;
-  border-radius: 8px;
+  background: var(--bg-card);
+  border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px var(--shadow);
+  border: 1px solid var(--border-light);
   border-collapse: collapse;
 
   th {
     text-align: left;
     padding: 0.75rem 1rem;
-    background: #fafafa;
-    color: #555;
-    font-size: 0.8rem;
+    background: var(--bg-table-header);
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
-    border-bottom: 1px solid #eee;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border-light);
   }
 
   td {
     padding: 0.75rem 1rem;
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--border-light);
     font-size: 0.9rem;
-    color: #333;
+    color: var(--text-primary);
   }
 
   tr:last-child td {
     border-bottom: none;
+  }
+
+  tr:hover td {
+    background: var(--bg-hover);
   }
 }
 
 .inline-input {
   width: 120px !important;
   padding: 0.3rem 0.5rem !important;
+  background: var(--bg-input) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 4px !important;
 }
 
 .badge {
-  padding: 0.15rem 0.5rem;
-  border-radius: 4px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 5px;
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .role-badge {
-  background: #e8f0fe;
-  color: #4a90d9;
+  background: var(--accent-bg);
+  color: var(--accent);
 }
 
 .btn-primary {
   padding: 0.5rem 1.25rem;
-  background-color: #4a90d9;
+  background-color: var(--accent);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
   font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
 
-  &:hover {
-    background-color: #357abd;
-  }
+  &:hover { background-color: var(--accent-hover); }
 }
 
 .btn-secondary {
   padding: 0.4rem 1rem;
-  background-color: white;
-  color: #555;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
   cursor: pointer;
   font-size: 0.85rem;
+  transition: background-color 0.2s;
 
-  &:hover {
-    background-color: #f5f5f5;
-  }
+  &:hover { background-color: var(--bg-hover); }
 }
 
 .btn-danger {
   padding: 0.4rem 1rem;
-  background-color: #c00;
+  background-color: var(--danger);
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
   font-size: 0.85rem;
+  transition: background-color 0.2s;
 
-  &:hover {
-    background-color: #a00;
-  }
-}
-
-.temp-password-banner code {
-  background: #fff;
-  padding: 0.2rem 0.5rem;
-  border-radius: 3px;
-  font-family: monospace;
-  margin: 0 0.5rem;
+  &:hover { background-color: var(--danger-hover); }
 }

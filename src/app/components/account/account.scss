@@ -1,0 +1,144 @@
+.account-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1.5rem;
+
+  h1 {
+    font-size: 1.5rem;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+  }
+}
+
+.account-card {
+  background: var(--bg-card);
+  padding: 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px var(--shadow);
+  border: 1px solid var(--border-light);
+  margin-bottom: 1.5rem;
+
+  h2 {
+    font-size: 1rem;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+}
+
+.profile-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.9rem;
+
+  &:last-child { border-bottom: none; }
+
+  .profile-label {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .profile-value {
+    color: var(--text-primary);
+  }
+}
+
+.error {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+  padding: 0.75rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  border: 1px solid var(--danger);
+}
+
+.success {
+  background-color: var(--success-bg);
+  color: var(--success);
+  padding: 0.75rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  border: 1px solid var(--success);
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+
+  label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.7rem 0.75rem;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-bg);
+    }
+  }
+}
+
+.password-requirements {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0 0;
+  font-size: 0.8rem;
+
+  li {
+    color: var(--danger);
+    padding: 0.2rem 0;
+    transition: color 0.2s;
+
+    &::before {
+      content: '✗ ';
+      font-weight: 600;
+    }
+
+    &.met {
+      color: var(--success);
+      &::before { content: '✓ '; }
+    }
+  }
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+.btn-primary {
+  padding: 0.75rem 1.5rem;
+  background-color: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover { background-color: var(--accent-hover); }
+  &:disabled { background-color: var(--border-color); color: var(--text-faint); cursor: not-allowed; }
+}

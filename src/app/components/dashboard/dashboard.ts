@@ -6,6 +6,7 @@ import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { TicketService, Ticket, Category } from '../../services/ticket';
 
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,

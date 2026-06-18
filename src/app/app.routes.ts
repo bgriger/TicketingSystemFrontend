@@ -20,6 +20,11 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['Admin'])],
     loadComponent: () => import('./components/admin/admin').then(m => m.AdminComponent)
   },
+  {
+    path: 'account',
+    canActivate: [authGuard],
+    loadComponent: () => import('./components/account/account').then(m => m.AccountComponent)
+  },
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   { path: '**', redirectTo: 'dashboard' }
 ];

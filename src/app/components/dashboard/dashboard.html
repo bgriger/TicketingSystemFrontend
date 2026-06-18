@@ -1,13 +1,4 @@
-<!-- src/app/components/dashboard/dashboard.html -->
 <div class="dashboard">
-  <header class="dashboard-header">
-    <h1>Ticketing System</h1>
-    <div class="header-actions">
-      <span class="role-badge">{{ role() }}</span>
-      <button class="btn-secondary" (click)="logout()">Logout</button>
-    </div>
-  </header>
-
   <div class="dashboard-content">
     <div class="stats-bar">
       <div class="stat" (click)="statusFilter.set('Open')">
@@ -38,9 +29,6 @@
 
     <div class="toolbar">
       <button class="btn-primary" (click)="openCreateForm()">New Ticket</button>
-      @if (role() === 'Admin') {
-      <button class="btn-secondary" routerLink="/admin">Admin Panel</button>
-      }
     </div>
 
     @if (showCreateForm()) {

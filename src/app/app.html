@@ -1,1 +1,4 @@
+@if (authService.isLoggedIn() && !authService.mustChangePassword()) {
+  <app-navbar></app-navbar>
+}
 <router-outlet></router-outlet>

@@ -1,28 +1,19 @@
 <div class="login-container">
   <div class="login-card">
     <h1>Ticketing System</h1>
+    <p class="login-subtitle">Sign in to your account</p>
     @if (error()) {
-      <div class="error">{{ error() }}</div>
+    <div class="error">{{ error() }}</div>
     }
     <div class="form-group">
       <label for="email">Email</label>
-      <input
-        id="email"
-        type="email"
-        [ngModel]="email()"
-        (ngModelChange)="email.set($event)"
-        placeholder="Enter your email"
-      />
+      <input id="email" type="email" [ngModel]="email()" (ngModelChange)="email.set($event)"
+        placeholder="Enter your email" />
     </div>
     <div class="form-group">
       <label for="password">Password</label>
-      <input
-        id="password"
-        type="password"
-        [ngModel]="password()"
-        (ngModelChange)="password.set($event)"
-        placeholder="Enter your password"
-      />
+      <input id="password" type="password" [ngModel]="password()" (ngModelChange)="password.set($event)"
+        placeholder="Enter your password" />
     </div>
     <button (click)="onSubmit()" [disabled]="!email() || !password()">
       Sign In

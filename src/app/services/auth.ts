@@ -22,7 +22,7 @@ export class AuthService {
 
   currentUser$ = this.currentUserSubject.asObservable();
 
-  constructor(private http: HttpClient, private router: Router) {}
+  constructor(private http: HttpClient, private router: Router) { }
 
   login(email: string, password: string) {
     return this.http.post<LoginResponse>(`${environment.apiUrl}/Auth/login`, { email, password })
@@ -78,6 +78,14 @@ export class AuthService {
 
   isLoggedIn(): boolean {
     return !!this.getToken();
+  }
+
+  getUserName(): string {
+    const payload = this.decodeToken();
+    if (!payload) return '';
+    const first = payload['FirstName'] ?? '';
+    const last = payload['LastName'] ?? '';
+    return `${first} ${last}`.trim();
   }
 
   private decodeToken(): TokenPayload | null {
