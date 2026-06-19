@@ -1,7 +1,7 @@
 @if (ticket()) {
 <div class="detail-container">
     <div class="detail-header">
-        <button class="btn-back" (click)="goBack()">Back</button>
+        <a class="back-link" (click)="goBack()">← Back</a>
         <h1>
             <span class="ticket-id">#{{ ticket()!.id }}</span>
             {{ ticket()!.title }}

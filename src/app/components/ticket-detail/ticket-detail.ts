@@ -1,4 +1,4 @@
-import { Component, OnInit, signal} from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -28,32 +28,32 @@ export class TicketDetailComponent implements OnInit {
   }
 
   updateField(field: string, value: any) {
-  const ticket = this.ticket();
-  if (!ticket) return;
+    const ticket = this.ticket();
+    if (!ticket) return;
 
-  const request: UpdateTicketRequest = {
-    status: ticket.status,
-    priority: ticket.priority,
-    assignedAgentId: ticket.assignedAgentId
-  };
+    const request: UpdateTicketRequest = {
+      status: ticket.status,
+      priority: ticket.priority,
+      assignedAgentId: ticket.assignedAgentId
+    };
 
-  (request as any)[field] = value;
+    (request as any)[field] = value;
 
-  if (field === 'assignedAgentId' && value != null && request.status === 'Open') {
-    request.status = 'Assigned';
-  }
-
-  if (field === 'assignedAgentId' && value == null && request.status === 'Assigned') {
-    request.status = 'Open';
-  }
-
-  this.ticketService.updateTicket(ticket.id, request).subscribe({
-    next: (updated) => {
-      this.ticket.set(updated);
-      this.editingField.set(null);
+    if (field === 'assignedAgentId' && value != null && request.status === 'Open') {
+      request.status = 'Assigned';
     }
-  });
-}
+
+    if (field === 'assignedAgentId' && value == null && request.status === 'Assigned') {
+      request.status = 'Open';
+    }
+
+    this.ticketService.updateTicket(ticket.id, request).subscribe({
+      next: (updated) => {
+        this.ticket.set(updated);
+        this.editingField.set(null);
+      }
+    });
+  }
 
   cancelEdit() {
     this.editingField.set(null);
@@ -66,11 +66,20 @@ export class TicketDetailComponent implements OnInit {
     private authService: AuthService
   ) { }
 
+  private returnFilter = '';
+
   ngOnInit() {
     this.role.set(this.authService.getRole());
+    this.returnFilter = this.route.snapshot.queryParams['from'] || 'Open';
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.loadTicket(id);
     this.loadComments(id);
+  }
+
+  goBack() {
+    this.router.navigate(['/dashboard'], {
+      queryParams: { filter: this.returnFilter }
+    });
   }
 
   loadTicket(id: number) {
@@ -109,9 +118,7 @@ export class TicketDetailComponent implements OnInit {
     });
   }
 
-  goBack() {
-    this.router.navigate(['/dashboard']);
-  }
+
 
   isOverdue(): boolean {
     const ticket = this.ticket();

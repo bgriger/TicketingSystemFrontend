@@ -2,7 +2,7 @@
 import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { TicketService, Ticket, Category } from '../../services/ticket';
 
@@ -68,18 +68,21 @@ export class DashboardComponent implements OnInit {
   constructor(
     private ticketService: TicketService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
     setInterval(() => this.now.set(new Date()), 60000);
   }
 
   ngOnInit() {
-    this.role.set(this.authService.getRole());
-    this.loadTickets();
-    this.ticketService.getCategories(true).subscribe({
-      next: (categories) => this.categories.set(categories)
-    });
-  }
+  this.role.set(this.authService.getRole());
+  const savedFilter = this.route.snapshot.queryParams['filter'];
+  if (savedFilter) this.statusFilter.set(savedFilter);
+  this.loadTickets();
+  this.ticketService.getCategories(true).subscribe({
+    next: (categories) => this.categories.set(categories)
+  });
+}
 
   loadTickets() {
     this.ticketService.getTickets().subscribe({
@@ -109,8 +112,10 @@ export class DashboardComponent implements OnInit {
   }
 
   viewTicket(id: number) {
-    this.router.navigate(['/tickets', id]);
-  }
+  this.router.navigate(['/tickets', id], {
+    queryParams: { from: this.statusFilter() }
+  });
+}
 
   logout() {
     this.authService.logout();

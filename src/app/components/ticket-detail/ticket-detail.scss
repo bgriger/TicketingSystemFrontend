@@ -22,6 +22,19 @@
   }
 }
 
+.back-link {
+  display: inline-block;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  margin-bottom: 0.75rem;
+  transition: color 0.2s;
+
+  &:hover {
+    color: var(--accent);
+  }
+}
+
 .detail-body {
   display: flex;
   gap: 1.5rem;
