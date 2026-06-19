@@ -25,6 +25,10 @@
     border: 1px solid var(--border-light);
     transition: box-shadow 0.2s, transform 0.15s;
 
+    &.active {
+      background: var(--accent-bg);
+    }
+
     &:hover {
       box-shadow: 0 4px 12px var(--shadow-hover);
       transform: translateY(-1px);
@@ -34,6 +38,7 @@
       color: var(--danger);
     }
   }
+
 
   .stat-count {
     display: block;
@@ -50,6 +55,41 @@
     font-weight: 500;
   }
 }
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 1.5rem;
+}
+
+.page-btn {
+  padding: 0.4rem 0.75rem;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+
+  &.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
 
 .toolbar {
   display: flex;
@@ -89,7 +129,9 @@
     font-weight: 500;
   }
 
-  input, textarea, select {
+  input,
+  textarea,
+  select {
     width: 100%;
     padding: 0.625rem 0.75rem;
     background: var(--bg-input);
@@ -199,17 +241,55 @@
   letter-spacing: 0.3px;
 }
 
-.priority-critical { background: var(--danger-bg); color: var(--danger); }
-.priority-high { background: var(--warning-bg); color: var(--warning); }
-.priority-medium { background: var(--accent-bg); color: var(--accent); }
-.priority-low { background: var(--success-bg); color: var(--success); }
+.priority-critical {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
 
-.status-open { background: var(--accent-bg); color: var(--accent); }
-.status-assigned { background: var(--teal-bg); color: var(--teal); }
-.status-inprogress { background: var(--warning-bg); color: var(--warning); }
-.status-waiting { background: var(--purple-bg); color: var(--purple); }
-.status-resolved { background: var(--success-bg); color: var(--success); }
-.status-closed { background: var(--bg-hover); color: var(--text-muted); }
+.priority-high {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.priority-medium {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.priority-low {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.status-open {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.status-assigned {
+  background: var(--teal-bg);
+  color: var(--teal);
+}
+
+.status-inprogress {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.status-waiting {
+  background: var(--purple-bg);
+  color: var(--purple);
+}
+
+.status-resolved {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.status-closed {
+  background: var(--bg-hover);
+  color: var(--text-muted);
+}
 
 .empty-state {
   text-align: center;
@@ -228,7 +308,9 @@
   font-weight: 500;
   transition: background-color 0.2s;
 
-  &:hover { background-color: var(--accent-hover); }
+  &:hover {
+    background-color: var(--accent-hover);
+  }
 }
 
 .btn-secondary {
@@ -241,5 +323,7 @@
   font-size: 0.9rem;
   transition: background-color 0.2s;
 
-  &:hover { background-color: var(--bg-hover); }
+  &:hover {
+    background-color: var(--bg-hover);
+  }
 }

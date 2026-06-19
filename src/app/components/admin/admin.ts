@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AdminService, User, Team, SlaPolicy, CreateUserRequest } from '../../services/admin';
 import { TicketService, Category } from '../../services/ticket';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-admin',
@@ -24,6 +25,8 @@ export class AdminComponent implements OnInit {
   tempPassword = signal('');
   editingUserId = signal<number | null>(null);
   editUser = signal({ firstName: '', lastName: '', role: '', teamId: 0 });
+  categoryDropdownOpen = signal(false);
+  isSuperAdmin = signal(false);
 
   newUser = signal<CreateUserRequest>({
     firstName: '',
@@ -33,18 +36,20 @@ export class AdminComponent implements OnInit {
     teamId: 0
   });
 
-  newTeam = signal({ name: '', categoryId: 0 });
+  newTeam = signal({ name: '', categoryIds: [] as number[] });
   newCategory = signal({ name: '' });
 
   constructor(
     private adminService: AdminService,
     private ticketService: TicketService,
+    private authService: AuthService,
     private router: Router
   ) { }
 
   ngOnInit() {
-    this.loadAll();
-  }
+  this.isSuperAdmin.set(this.authService.isSuperAdmin());
+  this.loadAll();
+}
 
   loadAll() {
     this.adminService.getUsers().subscribe({ next: (u) => this.users.set(u) });
@@ -56,7 +61,7 @@ export class AdminComponent implements OnInit {
   createUser() {
     const user = this.newUser();
     if (!user.firstName || !user.email) return;
-    if (user.role !== 'Requester' && !user.teamId) return;
+    if (user.role !== 'Requester' && user.role !== 'Admin' && !user.teamId) return;
 
     this.adminService.createUser(user).subscribe({
       next: (response) => {
@@ -70,12 +75,12 @@ export class AdminComponent implements OnInit {
 
   createTeam() {
     const team = this.newTeam();
-    if (!team.name || !team.categoryId) return;
+    if (!team.name || !team.categoryIds.length) return;
 
     this.adminService.createTeam(team).subscribe({
       next: (t) => {
         this.teams.update(prev => [...prev, t]);
-        this.newTeam.set({ name: '', categoryId: 0 });
+        this.newTeam.set({ name: '', categoryIds: [] });
         this.showCreateTeam.set(false);
       }
     });
@@ -83,10 +88,7 @@ export class AdminComponent implements OnInit {
 
   onRoleChange(role: string) {
     const updated = { ...this.newUser(), role };
-    if (role === 'Admin') {
-      const adminTeam = this.teams().find(t => t.name === 'Admin');
-      if (adminTeam) updated.teamId = adminTeam.id;
-    } else if (role === 'Requester') {
+    if (role === 'Requester' || role === 'Admin') {
       updated.teamId = null;
     }
     this.newUser.set(updated);
@@ -134,6 +136,10 @@ export class AdminComponent implements OnInit {
     });
   }
 
+  onCategorySelectionChange(values: any[]) {
+    this.newTeam.set({ ...this.newTeam(), categoryIds: values.map(v => +v) });
+  }
+
   updateSlaPolicy(policy: SlaPolicy) {
     this.adminService.updateSlaPolicy(policy.id, policy.priority, policy.resolutionTimeMinutes).subscribe();
   }
@@ -159,6 +165,14 @@ export class AdminComponent implements OnInit {
 
   copyPassword() {
     navigator.clipboard.writeText(this.tempPassword());
+  }
+
+  toggleCategory(categoryId: number) {
+    const current = this.newTeam().categoryIds;
+    const updated = current.includes(categoryId)
+      ? current.filter(id => id !== categoryId)
+      : [...current, categoryId];
+    this.newTeam.set({ ...this.newTeam(), categoryIds: updated });
   }
 
   goBack() {

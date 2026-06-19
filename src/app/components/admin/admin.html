@@ -7,7 +7,13 @@
     <div class="temp-password-banner">
         <strong>Temporary password:</strong>
         <code>{{ tempPassword() }}</code>
-        <button (click)="copyPassword()">Copy</button>
+        <button (click)="copyPassword()" class="icon-btn" title="Copy to clipboard">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+        </button>
         <button (click)="dismissTempPassword()">Dismiss</button>
     </div>
     }
@@ -52,11 +58,13 @@
                         <option value="Requester">Requester</option>
                         <option value="Agent">Agent</option>
                         <option value="TeamLead">Team Lead</option>
+                        @if (isSuperAdmin()) {
                         <option value="Admin">Admin</option>
+                        }
                     </select>
                 </div>
             </div>
-            @if (newUser().role !== 'Requester') {
+            @if (newUser().role !== 'Requester' && newUser().role !== 'Admin') {
             <div class="form-group">
                 <label>Team</label>
                 <select [ngModel]="newUser().teamId" (ngModelChange)="newUser.set({...newUser(), teamId: $event})">
@@ -150,14 +158,26 @@
                         (ngModelChange)="newTeam.set({...newTeam(), name: $event})" />
                 </div>
                 <div class="form-group">
-                    <label>Category</label>
-                    <select [ngModel]="newTeam().categoryId"
-                        (ngModelChange)="newTeam.set({...newTeam(), categoryId: $event})">
-                        <option [value]="0" disabled>Select category</option>
-                        @for (cat of categories(); track cat.id) {
-                        <option [value]="cat.id">{{ cat.name }}</option>
+                    <label>Categories</label>
+                    <div class="multi-select-dropdown">
+                        <div class="multi-select-trigger" (click)="categoryDropdownOpen.set(!categoryDropdownOpen())">
+                            <span>{{ newTeam().categoryIds.length ? newTeam().categoryIds.length + ' selected' : 'Select
+                                categories' }}</span>
+                            <span class="dropdown-arrow">▾</span>
+                        </div>
+                        @if (categoryDropdownOpen()) {
+                        <div class="multi-select-options">
+                            @for (cat of categories(); track cat.id) {
+                            <div class="multi-select-option" (click)="toggleCategory(cat.id)">
+                                <span class="checkbox-box" [class.checked]="newTeam().categoryIds.includes(cat.id)">
+                                    @if (newTeam().categoryIds.includes(cat.id)) { ✓ }
+                                </span>
+                                <span>{{ cat.name }}</span>
+                            </div>
+                            }
+                        </div>
                         }
-                    </select>
+                    </div>
                 </div>
             </div>
             <button class="btn-primary" (click)="createTeam()">Create Team</button>
@@ -168,7 +188,7 @@
             <thead>
                 <tr>
                     <th>Name</th>
-                    <th>Category</th>
+                    <th>Categories</th>
                     <th>Members</th>
                 </tr>
             </thead>
@@ -176,7 +196,7 @@
                 @for (team of teams(); track team.id) {
                 <tr>
                     <td>{{ team.name }}</td>
-                    <td>{{ team.categoryName }}</td>
+                    <td>{{ team.categoryNames.join(', ') }}</td>
                     <td>{{ team.memberCount }}</td>
                 </tr>
                 }

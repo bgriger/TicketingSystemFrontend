@@ -52,6 +52,11 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
+  isSuperAdmin(): boolean {
+    const payload = this.decodeToken();
+    return payload?.['IsSuperAdmin']?.toLowerCase() === 'true';
+  }
+
   getToken(): string | null {
     return localStorage.getItem('token');
   }

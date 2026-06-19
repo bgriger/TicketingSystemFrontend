@@ -1,11 +1,9 @@
-// src/app/components/dashboard/dashboard.ts
 import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth';
-import { TicketService, Ticket, Category } from '../../services/ticket';
-
+import { TicketService, Ticket, Category, TicketCounts } from '../../services/ticket';
 
 @Component({
   selector: 'app-dashboard',
@@ -20,47 +18,30 @@ export class DashboardComponent implements OnInit {
   role = signal<string | null>('');
   showCreateForm = signal(false);
   statusFilter = signal('Open');
+  currentPage = signal(1);
+  totalPages = signal(1);
+  totalCount = signal(0);
+  pageSize = 10;
+
+  ticketCounts = signal<TicketCounts>({
+    open: 0, assigned: 0, waiting: 0, inProgress: 0, escalated: 0, resolved: 0
+  });
+
+  pageNumbers = computed(() => {
+    const total = this.totalPages();
+    const current = this.currentPage();
+    const pages: number[] = [];
+    const start = Math.max(1, current - 2);
+    const end = Math.min(total, current + 2);
+    for (let i = start; i <= end; i++) pages.push(i);
+    return pages;
+  });
 
   newTicket = signal({
     title: '',
     description: '',
     priority: 'Medium',
     categoryId: 0
-  });
-
-  filteredTickets = computed(() => {
-    const filter = this.statusFilter();
-    const tickets = this.tickets();
-    const now = this.now();
-
-    let result: Ticket[];
-
-    if (filter === 'resolved') {
-      result = tickets.filter(t => t.status === 'Resolved' || t.status === 'Closed');
-    } else if (filter === 'escalated') {
-      result = tickets.filter(t => t.isEscalated && t.status !== 'Resolved' && t.status !== 'Closed');
-    } else {
-      const active = tickets.filter(t => t.status !== 'Resolved' && t.status !== 'Closed');
-      result = filter === 'all' ? active : active.filter(t => t.status === filter);
-    }
-
-    return result.sort((a, b) => {
-      if (!a.slaDeadline) return 1;
-      if (!b.slaDeadline) return -1;
-      return new Date(a.slaDeadline).getTime() - new Date(b.slaDeadline).getTime();
-    });
-  });
-
-  ticketCounts = computed(() => {
-    const tickets = this.tickets();
-    return {
-      open: tickets.filter(t => t.status === 'Open').length,
-      assigned: tickets.filter(t => t.status === 'Assigned').length,
-      waiting: tickets.filter(t => t.status === 'Waiting').length,
-      inProgress: tickets.filter(t => t.status === 'InProgress').length,
-      escalated: tickets.filter(t => t.isEscalated && t.status !== 'Resolved' && t.status !== 'Closed').length,
-      resolved: tickets.filter(t => t.status === 'Resolved' || t.status === 'Closed').length
-    };
   });
 
   private now = signal(new Date());
@@ -75,19 +56,59 @@ export class DashboardComponent implements OnInit {
   }
 
   ngOnInit() {
-  this.role.set(this.authService.getRole());
-  const savedFilter = this.route.snapshot.queryParams['filter'];
-  if (savedFilter) this.statusFilter.set(savedFilter);
-  this.loadTickets();
-  this.ticketService.getCategories(true).subscribe({
-    next: (categories) => this.categories.set(categories)
-  });
-}
+    this.role.set(this.authService.getRole());
+    const savedFilter = this.route.snapshot.queryParams['filter'];
+    if (savedFilter) {
+      this.statusFilter.set(savedFilter);
+    } else if (this.authService.getRole() === 'Agent') {
+      this.statusFilter.set('Assigned');
+    }
+    this.loadTickets();
+    this.loadCounts();
+    this.ticketService.getCategories(true).subscribe({
+      next: (categories) => this.categories.set(categories)
+    });
+  }
 
   loadTickets() {
-    this.ticketService.getTickets().subscribe({
-      next: (tickets) => this.tickets.set(tickets)
+    this.ticketService.getTickets(this.currentPage(), this.pageSize, this.statusFilter()).subscribe({
+      next: (response) => {
+        this.tickets.set(response.tickets);
+        this.totalPages.set(response.totalPages);
+        this.totalCount.set(response.totalCount);
+      }
     });
+  }
+
+  loadCounts() {
+    this.ticketService.getTicketCounts().subscribe({
+      next: (counts) => this.ticketCounts.set(counts)
+    });
+  }
+
+  setFilter(filter: string) {
+    this.statusFilter.set(filter);
+    this.currentPage.set(1);
+    this.loadTickets();
+  }
+
+  nextPage() {
+    if (this.currentPage() < this.totalPages()) {
+      this.currentPage.update(p => p + 1);
+      this.loadTickets();
+    }
+  }
+
+  prevPage() {
+    if (this.currentPage() > 1) {
+      this.currentPage.update(p => p - 1);
+      this.loadTickets();
+    }
+  }
+
+  goToPage(page: number) {
+    this.currentPage.set(page);
+    this.loadTickets();
   }
 
   openCreateForm() {
@@ -107,15 +128,16 @@ export class DashboardComponent implements OnInit {
       next: () => {
         this.cancelCreate();
         this.loadTickets();
+        this.loadCounts();
       }
     });
   }
 
   viewTicket(id: number) {
-  this.router.navigate(['/tickets', id], {
-    queryParams: { from: this.statusFilter() }
-  });
-}
+    this.router.navigate(['/tickets', id], {
+      queryParams: { from: this.statusFilter() }
+    });
+  }
 
   logout() {
     this.authService.logout();
@@ -133,9 +155,7 @@ export class DashboardComponent implements OnInit {
     if (!ticket.slaDeadline || ticket.status === 'Resolved' || ticket.status === 'Closed') return '';
     const deadline = new Date(ticket.slaDeadline);
     const diff = deadline.getTime() - this.now().getTime();
-
     if (diff <= 0) return 'Overdue';
-
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
     return `${hours}h ${minutes}m`;

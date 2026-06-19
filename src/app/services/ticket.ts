@@ -20,9 +20,26 @@ export interface Ticket {
     resolvedAt: string | null;
 }
 
+export interface TicketCounts {
+    open: number;
+    assigned: number;
+    waiting: number;
+    inProgress: number;
+    escalated: number;
+    resolved: number;
+}
+
 export interface Category {
     id: number;
     name: string;
+}
+
+export interface PaginatedResponse {
+    tickets: Ticket[];
+    totalCount: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
 }
 
 export interface CreateTicketRequest {
@@ -55,8 +72,11 @@ export interface TicketComment {
 export class TicketService {
     constructor(private http: HttpClient) { }
 
-    getTickets() {
-        return this.http.get<Ticket[]>(`${environment.apiUrl}/Tickets`);
+    getTickets(page: number = 1, pageSize: number = 10, status?: string) {
+        const statusParam = status ? `&status=${status}` : '';
+        return this.http.get<PaginatedResponse>(
+            `${environment.apiUrl}/Tickets?page=${page}&pageSize=${pageSize}${statusParam}`
+        );
     }
 
     getTicket(id: number) {
@@ -65,6 +85,10 @@ export class TicketService {
 
     createTicket(request: CreateTicketRequest) {
         return this.http.post<Ticket>(`${environment.apiUrl}/Tickets`, request);
+    }
+
+    getTicketCounts() {
+        return this.http.get<TicketCounts>(`${environment.apiUrl}/Tickets/counts`);
     }
 
     updateTicket(id: number, request: UpdateTicketRequest) {

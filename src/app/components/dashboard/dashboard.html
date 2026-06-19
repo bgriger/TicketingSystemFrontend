@@ -1,27 +1,29 @@
 <div class="dashboard">
   <div class="dashboard-content">
     <div class="stats-bar">
-      <div class="stat" (click)="statusFilter.set('Open')">
+      @if (role() !== 'Agent') {
+      <div class="stat" (click)="setFilter('Open')" [class.active]="statusFilter() === 'Open'">
         <span class="stat-count">{{ ticketCounts().open }}</span>
         <span class="stat-label">Open</span>
       </div>
-      <div class="stat" (click)="statusFilter.set('Assigned')">
+      }
+      <div class="stat" (click)="setFilter('Assigned')" [class.active]="statusFilter() === 'Assigned'">
         <span class="stat-count">{{ ticketCounts().assigned }}</span>
         <span class="stat-label">Assigned</span>
       </div>
-      <div class="stat" (click)="statusFilter.set('Waiting')">
+      <div class="stat" (click)="setFilter('Waiting')" [class.active]="statusFilter() === 'Waiting'">
         <span class="stat-count">{{ ticketCounts().waiting }}</span>
         <span class="stat-label">Waiting</span>
       </div>
-      <div class="stat" (click)="statusFilter.set('InProgress')">
+      <div class="stat" (click)="setFilter('InProgress')" [class.active]="statusFilter() === 'InProgress'">
         <span class="stat-count">{{ ticketCounts().inProgress }}</span>
         <span class="stat-label">In Progress</span>
       </div>
-      <div class="stat escalated" (click)="statusFilter.set('escalated')">
+      <div class="stat" (click)="setFilter('escalated')" [class.active]="statusFilter() === 'escalated'">
         <span class="stat-count">{{ ticketCounts().escalated }}</span>
         <span class="stat-label">Escalated</span>
       </div>
-      <div class="stat" (click)="statusFilter.set('resolved')">
+      <div class="stat" (click)="setFilter('Resolved')" [class.active]="statusFilter() === 'Resolved'">
         <span class="stat-count">{{ ticketCounts().resolved }}</span>
         <span class="stat-label">Resolved</span>
       </div>
@@ -63,9 +65,9 @@
       </div>
     </div>
     }
-
+    <p>Showing {{ tickets().length }} tickets</p>
     <div class="ticket-list">
-      @for (ticket of filteredTickets(); track ticket.id) {
+      @for (ticket of tickets(); track ticket.id) {
       <div class="ticket-card" (click)="viewTicket(ticket.id)" [class.escalated]="ticket.isEscalated">
         <div class="ticket-header">
           <span class="ticket-id">#{{ ticket.id }}</span>
@@ -90,9 +92,20 @@
       }
     </div>
 
-    @if (filteredTickets().length === 0) {
+    @if (tickets().length === 0) {
     <div class="empty-state">
       <p>No tickets found</p>
+    </div>
+    }
+    @if (totalPages() > 1) {
+    <div class="pagination">
+      <button class="page-btn" (click)="prevPage()" [disabled]="currentPage() === 1">←</button>
+      @for (page of pageNumbers(); track page) {
+      <button class="page-btn" [class.active]="page === currentPage()" (click)="goToPage(page)">
+        {{ page }}
+      </button>
+      }
+      <button class="page-btn" (click)="nextPage()" [disabled]="currentPage() === totalPages()">→</button>
     </div>
     }
   </div>

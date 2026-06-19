@@ -28,14 +28,14 @@ export interface CreateUserResponse {
 export interface Team {
   id: number;
   name: string;
-  categoryId: number;
-  categoryName: string;
+  categoryIds: number[];
+  categoryNames: string[];
   memberCount: number;
 }
 
 export interface CreateTeamRequest {
   name: string;
-  categoryId: number;
+  categoryIds: number[];
 }
 
 export interface SlaPolicy {
