@@ -1,5 +1,4 @@
-// src/app/services/auth.service.ts
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { BehaviorSubject, tap } from 'rxjs';
@@ -21,6 +20,7 @@ export class AuthService {
   private currentUserSubject = new BehaviorSubject<TokenPayload | null>(this.decodeToken());
 
   currentUser$ = this.currentUserSubject.asObservable();
+  authChanged = signal(0);
 
   constructor(private http: HttpClient, private router: Router) { }
 
@@ -30,6 +30,7 @@ export class AuthService {
         tap(response => {
           localStorage.setItem('token', response.token);
           this.currentUserSubject.next(this.decodeToken());
+          this.authChanged.update(v => v + 1);
         })
       );
   }
@@ -42,6 +43,33 @@ export class AuthService {
       tap(response => {
         localStorage.setItem('token', response.token);
         this.currentUserSubject.next(this.decodeToken());
+      })
+    );
+  }
+
+  switchRole(email: string) {
+    return this.http.post<{ token: string, mustChangePassword: boolean }>(
+      `${environment.apiUrl}/Auth/switch-role`,
+      { email }
+    ).pipe(
+      tap(response => {
+        localStorage.setItem('token', response.token);
+        this.currentUserSubject.next(this.decodeToken());
+        this.authChanged.update(v => v + 1);
+      })
+    );
+  }
+
+  demoLogin() {
+    return this.http.post<LoginResponse>(`${environment.apiUrl}/Auth/login`, {
+      email: 'admin@acme.com',
+      password: 'TempPassword123!',
+      isDemoEntry: true
+    }).pipe(
+      tap(response => {
+        localStorage.setItem('token', response.token);
+        this.currentUserSubject.next(this.decodeToken());
+        this.authChanged.update(v => v + 1);
       })
     );
   }

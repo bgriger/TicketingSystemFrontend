@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -17,17 +17,17 @@ export class AdminComponent implements OnInit {
   activeTab = signal('users');
   users = signal<User[]>([]);
   teams = signal<Team[]>([]);
+  errorMessage = signal('');
   categories = signal<Category[]>([]);
   slaPolicies = signal<SlaPolicy[]>([]);
   showCreateUser = signal(false);
   showCreateTeam = signal(false);
-  showCreateCategory = signal(false);
   tempPassword = signal('');
   editingUserId = signal<number | null>(null);
   editUser = signal({ firstName: '', lastName: '', role: '', teamId: 0 });
-  categoryDropdownOpen = signal(false);
   isSuperAdmin = signal(false);
-
+  categoryDraft = signal('');
+  categoryDrafts = signal<Record<number, string>>({});
   newUser = signal<CreateUserRequest>({
     firstName: '',
     lastName: '',
@@ -35,21 +35,24 @@ export class AdminComponent implements OnInit {
     role: 'Agent',
     teamId: 0
   });
-
-  newTeam = signal({ name: '', categoryIds: [] as number[] });
-  newCategory = signal({ name: '' });
+  newTeam = signal<{ name: string; categoryNames: string[] }>({ name: '', categoryNames: [] });
 
   constructor(
     private adminService: AdminService,
     private ticketService: TicketService,
     private authService: AuthService,
     private router: Router
-  ) { }
+  ) {
+    effect(() => {
+      this.authService.authChanged();
+      this.isSuperAdmin.set(this.authService.isSuperAdmin());
+      this.loadAll();
+    });
+  }
 
   ngOnInit() {
-  this.isSuperAdmin.set(this.authService.isSuperAdmin());
-  this.loadAll();
-}
+    // initial setup now handled by the effect's first run
+  }
 
   loadAll() {
     this.adminService.getUsers().subscribe({ next: (u) => this.users.set(u) });
@@ -69,19 +72,87 @@ export class AdminComponent implements OnInit {
         this.users.update(prev => [...prev, response.user]);
         this.newUser.set({ firstName: '', lastName: '', email: '', role: 'Requester', teamId: null });
         this.showCreateUser.set(false);
+        this.errorMessage.set('');
+      },
+      error: (err) => {
+        this.errorMessage.set(err.error?.message ?? 'Something went wrong creating the user.');
       }
     });
   }
 
   createTeam() {
     const team = this.newTeam();
-    if (!team.name || !team.categoryIds.length) return;
+    if (!team.name || !team.categoryNames.length) return;
 
     this.adminService.createTeam(team).subscribe({
       next: (t) => {
         this.teams.update(prev => [...prev, t]);
-        this.newTeam.set({ name: '', categoryIds: [] });
+        this.newTeam.set({ name: '', categoryNames: [] });
         this.showCreateTeam.set(false);
+        this.errorMessage.set('');
+      },
+      error: (err) => {
+        this.errorMessage.set(err.error?.message ?? 'Something went wrong creating the team.');
+      }
+    });
+  }
+
+  addNewCategory() {
+    const name = this.categoryDraft().trim();
+    if (!name) return;
+    if (this.newTeam().categoryNames.some(c => c.toLowerCase() === name.toLowerCase())) {
+      this.categoryDraft.set('');
+      return;
+    }
+    this.newTeam.set({ ...this.newTeam(), categoryNames: [...this.newTeam().categoryNames, name] });
+    this.categoryDraft.set('');
+  }
+
+  removeNewCategory(name: string) {
+    this.newTeam.set({
+      ...this.newTeam(),
+      categoryNames: this.newTeam().categoryNames.filter(c => c !== name)
+    });
+  }
+
+  setCategoryDraft(teamId: number, value: string) {
+    this.categoryDrafts.set({ ...this.categoryDrafts(), [teamId]: value });
+  }
+
+  addCategory(team: Team) {
+    const name = (this.categoryDrafts()[team.id] || '').trim();
+    if (!name) return;
+
+    this.adminService.createCategory(name, team.id).subscribe({
+      next: (cat) => {
+        this.teams.update(prev => prev.map(t =>
+          t.id === team.id
+            ? { ...t, categoryIds: [...t.categoryIds, cat.id], categoryNames: [...t.categoryNames, cat.name] }
+            : t
+        ));
+        this.setCategoryDraft(team.id, '');
+      }
+    });
+  }
+
+  removeCategory(team: Team, categoryId: number) {
+    if (team.categoryIds.length === 1) {
+      alert("A team must have at least one category.");
+      return;
+    }
+    if (!confirm('Remove this category?')) return;
+
+    this.adminService.deleteCategory(categoryId).subscribe({
+      next: () => {
+        this.teams.update(prev => prev.map(t => {
+          if (t.id !== team.id) return t;
+          const idx = t.categoryIds.indexOf(categoryId);
+          return {
+            ...t,
+            categoryIds: t.categoryIds.filter(id => id !== categoryId),
+            categoryNames: t.categoryNames.filter((_, i) => i !== idx)
+          };
+        }));
       }
     });
   }
@@ -95,7 +166,7 @@ export class AdminComponent implements OnInit {
   }
 
   startEditUser(user: User) {
-    if (user.role === 'Admin') return;
+    if (user.isSuperAdmin) return;
     this.editingUserId.set(user.id);
     this.editUser.set({
       firstName: user.firstName,
@@ -121,23 +192,6 @@ export class AdminComponent implements OnInit {
         this.editingUserId.set(null);
       }
     });
-  }
-
-  createCategory() {
-    const cat = this.newCategory();
-    if (!cat.name) return;
-
-    this.ticketService.createCategory(cat.name).subscribe({
-      next: (c) => {
-        this.categories.update(prev => [...prev, c]);
-        this.newCategory.set({ name: '' });
-        this.showCreateCategory.set(false);
-      }
-    });
-  }
-
-  onCategorySelectionChange(values: any[]) {
-    this.newTeam.set({ ...this.newTeam(), categoryIds: values.map(v => +v) });
   }
 
   updateSlaPolicy(policy: SlaPolicy) {
@@ -167,15 +221,10 @@ export class AdminComponent implements OnInit {
     navigator.clipboard.writeText(this.tempPassword());
   }
 
-  toggleCategory(categoryId: number) {
-    const current = this.newTeam().categoryIds;
-    const updated = current.includes(categoryId)
-      ? current.filter(id => id !== categoryId)
-      : [...current, categoryId];
-    this.newTeam.set({ ...this.newTeam(), categoryIds: updated });
-  }
 
   goBack() {
     this.router.navigate(['/dashboard']);
   }
+
+
 }

@@ -72,7 +72,8 @@
                         <option value="Closed">Closed</option>
                     </select>
                     } @else {
-                    <span class="badge editable" [ngClass]="'status-' + ticket()!.status.toLowerCase()"
+                    <span class="badge" [class.editable]="role() !== 'Requester'"
+                        [ngClass]="'status-' + ticket()!.status.toLowerCase()"
                         [class.locked]="!ticket()!.assignedAgentId" (click)="startEdit('status')">
                         {{ ticket()!.status }}
                     </span>
@@ -90,8 +91,8 @@
                         <option value="Critical">Critical</option>
                     </select>
                     } @else {
-                    <span class="badge editable" [ngClass]="'priority-' + ticket()!.priority.toLowerCase()"
-                        (click)="startEdit('priority')">
+                    <span class="badge" [class.editable]="role() !== 'Requester'"
+                        [ngClass]="'priority-' + ticket()!.priority.toLowerCase()" (click)="startEdit('priority')">
                         {{ ticket()!.priority }}
                     </span>
                     }
@@ -108,7 +109,7 @@
                         }
                     </select>
                     } @else {
-                    <span class="editable-text" [class.disabled]="role() === 'Agent'"
+                    <span class="editable-text" [class.disabled]="role() === 'Agent' || role() === 'Requester'"
                         (click)="startEdit('assignedAgentId')">
                         {{ ticket()!.assignedAgentName || 'Unassigned' }}
                     </span>

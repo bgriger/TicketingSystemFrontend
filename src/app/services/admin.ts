@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environment';
+import { Category } from './ticket';
 
 export interface User {
   id: number;
@@ -35,7 +36,11 @@ export interface Team {
 
 export interface CreateTeamRequest {
   name: string;
-  categoryIds: number[];
+  categoryNames: string[];
+}
+
+export interface UpdateTeamRequest {
+  name: string;
 }
 
 export interface SlaPolicy {
@@ -64,6 +69,22 @@ export class AdminService {
 
   getTeams() {
     return this.http.get<Team[]>(`${environment.apiUrl}/Teams`);
+  }
+
+  updateTeam(id: number, request: UpdateTeamRequest) {
+    return this.http.put<Team>(`${environment.apiUrl}/Teams/${id}`, request);
+  }
+
+  createCategory(name: string, teamId: number) {
+    return this.http.post<Category>(`${environment.apiUrl}/Categories`, { name, teamId });
+  }
+
+  updateCategory(id: number, name: string, teamId: number) {
+    return this.http.put<Category>(`${environment.apiUrl}/Categories/${id}`, { name, teamId });
+  }
+
+  deleteCategory(id: number) {
+    return this.http.delete(`${environment.apiUrl}/Categories/${id}`);
   }
 
   updateUser(id: number, request: { firstName: string, lastName: string, role: string, teamId: number }) {

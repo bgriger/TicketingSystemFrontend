@@ -1,9 +1,9 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { Component, OnInit, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth';
-import { TicketService, Ticket, Category, TicketCounts } from '../../services/ticket';
+import { TicketService, Ticket, Category, TicketCounts, TeamWithCategories } from '../../services/ticket';
 
 @Component({
   selector: 'app-dashboard',
@@ -22,6 +22,13 @@ export class DashboardComponent implements OnInit {
   totalPages = signal(1);
   totalCount = signal(0);
   pageSize = 10;
+  teams = signal<TeamWithCategories[]>([]);
+  selectedTeamId = signal<number>(0);
+  availableCategories = computed(() => {
+    const team = this.teams().find(t => t.id === this.selectedTeamId());
+    if (!team) return [];
+    return team.categoryIds.map((id, i) => ({ id, name: team.categoryNames[i] }));
+  });
 
   ticketCounts = signal<TicketCounts>({
     open: 0, assigned: 0, waiting: 0, inProgress: 0, escalated: 0, resolved: 0
@@ -53,6 +60,20 @@ export class DashboardComponent implements OnInit {
     private route: ActivatedRoute
   ) {
     setInterval(() => this.now.set(new Date()), 60000);
+
+    effect(() => {
+      this.authService.authChanged();
+      const newRole = this.authService.getRole();
+      this.role.set(newRole);
+
+      if (newRole === 'Agent' && this.statusFilter() === 'Open') {
+        this.statusFilter.set('Assigned');
+      }
+
+      this.currentPage.set(1);
+      this.loadTickets();
+      this.loadCounts();
+    });
   }
 
   ngOnInit() {
@@ -63,11 +84,10 @@ export class DashboardComponent implements OnInit {
     } else if (this.authService.getRole() === 'Agent') {
       this.statusFilter.set('Assigned');
     }
-    this.loadTickets();
-    this.loadCounts();
-    this.ticketService.getCategories(true).subscribe({
-      next: (categories) => this.categories.set(categories)
+    this.ticketService.getTeamsWithCategories().subscribe({
+      next: (teams) => this.teams.set(teams)
     });
+
   }
 
   loadTickets() {
@@ -79,6 +99,8 @@ export class DashboardComponent implements OnInit {
       }
     });
   }
+
+
 
   loadCounts() {
     this.ticketService.getTicketCounts().subscribe({
@@ -117,7 +139,13 @@ export class DashboardComponent implements OnInit {
 
   cancelCreate() {
     this.showCreateForm.set(false);
+    this.selectedTeamId.set(0);
     this.newTicket.set({ title: '', description: '', priority: 'Medium', categoryId: 0 });
+  }
+
+  onTeamChange(teamId: any) {
+    this.selectedTeamId.set(+teamId);
+    this.newTicket.set({ ...this.newTicket(), categoryId: 0 });
   }
 
   submitTicket() {

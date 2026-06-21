@@ -3,11 +3,28 @@
   <div class="nav-actions">
     <a class="nav-link" routerLink="/dashboard">Dashboard</a>
     @if (role() === 'Admin') {
-      <a class="nav-link" routerLink="/admin">Admin</a>
+    <a class="nav-link" routerLink="/admin">Admin</a>
     }
     <button class="theme-toggle" (click)="toggleTheme()">
       {{ darkMode() ? '☀️' : '🌙' }}
     </button>
+
+    <div class="role-switcher">
+      <button class="role-switcher-trigger" (click)="switcherOpen.set(!switcherOpen())">
+        Viewing as: {{ role() }}
+        <span class="dropdown-arrow">▾</span>
+      </button>
+      @if (switcherOpen()) {
+      <div class="role-switcher-menu">
+        @for (option of roleOptions; track option.label) {
+        <button class="role-switcher-option" (click)="switchRole(option)">
+          {{ option.label }}
+        </button>
+        }
+      </div>
+      }
+    </div>
+
     <a class="nav-link user-name" routerLink="/account">{{ userName() }}</a>
     <button class="nav-btn" (click)="logout()">Logout</button>
   </div>

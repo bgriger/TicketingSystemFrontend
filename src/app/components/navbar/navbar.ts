@@ -1,6 +1,12 @@
-import { Component, signal } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Component, signal, HostListener, ElementRef } from '@angular/core';
+import { RouterModule, Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
+
+interface RoleOption {
+  label: string;
+  email: string;
+  password: string;
+}
 
 @Component({
   selector: 'app-navbar',
@@ -13,8 +19,18 @@ export class NavbarComponent {
   role = signal<string | null>(null);
   userName = signal('');
   darkMode = signal(false);
+  switcherOpen = signal(false);
 
-  constructor(private authService: AuthService) {
+  roleOptions = [
+    { label: 'Admin', email: 'admin@acme.com' },
+    { label: 'IT Team Lead', email: 'itlead@acme.com' },
+    { label: 'IT Agent', email: 'itagent@acme.com' },
+    { label: 'Facilities Team Lead', email: 'faclead@acme.com' },
+    { label: 'Facilities Agent', email: 'facagent@acme.com' },
+    { label: 'Requester', email: 'requester@acme.com' }
+  ];
+
+  constructor(private authService: AuthService, private router: Router, private elementRef: ElementRef) {
     this.role.set(this.authService.getRole());
     this.userName.set(this.authService.getUserName());
     const saved = localStorage.getItem('theme');
@@ -24,11 +40,29 @@ export class NavbarComponent {
     }
   }
 
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    if (this.switcherOpen() && !this.elementRef.nativeElement.contains(event.target)) {
+      this.switcherOpen.set(false);
+    }
+  }
+
   toggleTheme() {
     const isDark = !this.darkMode();
     this.darkMode.set(isDark);
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : '');
     localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  }
+
+  switchRole(option: { label: string; email: string }) {
+    this.switcherOpen.set(false);
+    this.authService.switchRole(option.email).subscribe({
+      next: () => {
+        this.role.set(this.authService.getRole());
+        this.userName.set(this.authService.getUserName());
+        this.router.navigate(['/dashboard']);
+      }
+    });
   }
 
   logout() {

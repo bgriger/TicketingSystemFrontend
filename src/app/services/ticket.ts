@@ -29,6 +29,14 @@ export interface TicketCounts {
     resolved: number;
 }
 
+export interface TeamWithCategories {
+    id: number;
+    name: string;
+    categoryIds: number[];
+    categoryNames: string[];
+    memberCount: number;
+}
+
 export interface Category {
     id: number;
     name: string;
@@ -77,6 +85,10 @@ export class TicketService {
         return this.http.get<PaginatedResponse>(
             `${environment.apiUrl}/Tickets?page=${page}&pageSize=${pageSize}${statusParam}`
         );
+    }
+
+    getTeamsWithCategories() {
+        return this.http.get<TeamWithCategories[]>(`${environment.apiUrl}/Teams/with-categories`);
     }
 
     getTicket(id: number) {

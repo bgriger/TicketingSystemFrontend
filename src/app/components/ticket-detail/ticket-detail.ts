@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -22,6 +22,7 @@ export class TicketDetailComponent implements OnInit {
   availableAgents = signal<{ id: number, firstName: string, lastName: string }[]>([]);
 
   startEdit(field: string) {
+    if (this.role() === 'Requester') return;
     if (field === 'assignedAgentId' && this.role() === 'Agent') return;
     if (field === 'status' && !this.ticket()?.assignedAgentId) return;
     this.editingField.set(field);
@@ -64,16 +65,22 @@ export class TicketDetailComponent implements OnInit {
     private router: Router,
     private ticketService: TicketService,
     private authService: AuthService
-  ) { }
+  ) {
+    this.ticketId = Number(this.route.snapshot.paramMap.get('id'));
 
+    effect(() => {
+      this.authService.authChanged();
+      this.loadTicket(this.ticketId);
+      this.loadComments(this.ticketId);
+    });
+  }
+
+  private ticketId = 0;
   private returnFilter = '';
 
   ngOnInit() {
     this.role.set(this.authService.getRole());
     this.returnFilter = this.route.snapshot.queryParams['from'] || 'Open';
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.loadTicket(id);
-    this.loadComments(id);
   }
 
   goBack() {
@@ -83,16 +90,18 @@ export class TicketDetailComponent implements OnInit {
   }
 
   loadTicket(id: number) {
-    this.ticketService.getTicket(id).subscribe({
-      next: (ticket) => {
-        this.ticket.set(ticket);
+  this.ticketService.getTicket(id).subscribe({
+    next: (ticket) => {
+      this.ticket.set(ticket);
+      if (this.role() !== 'Requester') {
         this.ticketService.getAgentsByCategory(ticket.categoryId).subscribe({
           next: (agents) => this.availableAgents.set(agents)
         });
-      },
-      error: () => this.router.navigate(['/dashboard'])
-    });
-  }
+      }
+    },
+    error: () => this.router.navigate(['/dashboard'])
+  });
+}
 
 
   loadComments(id: number) {
