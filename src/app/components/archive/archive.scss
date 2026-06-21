@@ -1,26 +1,24 @@
+@use '../../../styles/breakpoints' as *;
+
 .archive {
   min-height: 100vh;
   background-color: var(--bg-primary);
 }
-
 .archive-content {
   max-width: 960px;
   margin: 0 auto;
   padding: 1.5rem;
-
   h1 {
     font-size: 1.5rem;
     color: var(--text-primary);
     font-weight: 700;
   }
 }
-
 .archive-subtitle {
   color: var(--text-muted);
   font-size: 0.9rem;
   margin-bottom: 1.5rem;
 }
-
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -29,12 +27,30 @@
   margin-bottom: 1.5rem;
   padding: 1rem;
   background: var(--bg-card);
-  border-radius: 10px;
+  border-radius: var(--radius);
   border: 1px solid var(--border-light);
 
-  .search-input {
+  .search-field {
     flex: 1;
     min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .search-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    // Visually hidden but still occupies the same line-height as date-filter's
+    // visible label, so the input row baselines line up under flex-end.
+    visibility: hidden;
+  }
+
+  .search-input {
+    width: 100%;
+    box-sizing: border-box;
   }
 
   input,
@@ -43,22 +59,37 @@
     background: var(--bg-input);
     color: var(--text-primary);
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     font-size: 0.9rem;
-
     &:focus {
       outline: none;
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-bg);
     }
   }
-}
 
+  .filter-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: $bp-md) {
+    flex-direction: column;
+    align-items: stretch;
+
+    .search-field {
+      min-width: 0;
+    }
+
+    .filter-actions {
+      justify-content: flex-end;
+    }
+  }
+}
 .date-filter {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-
   label {
     font-size: 0.7rem;
     color: var(--text-muted);
@@ -66,115 +97,8 @@
     letter-spacing: 0.5px;
   }
 }
-
 .result-count {
   color: var(--text-muted);
   font-size: 0.85rem;
   margin-bottom: 0.75rem;
-}
-
-.data-table {
-  width: 100%;
-  background: var(--bg-card);
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 1px 3px var(--shadow);
-  border: 1px solid var(--border-light);
-  border-collapse: collapse;
-
-  th {
-    text-align: left;
-    padding: 0.75rem 1rem;
-    background: var(--bg-table-header);
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    border-bottom: 1px solid var(--border-light);
-  }
-
-  td {
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--border-light);
-    font-size: 0.9rem;
-    color: var(--text-primary);
-  }
-
-  tr:last-child td {
-    border-bottom: none;
-  }
-}
-
-.clickable-row {
-  cursor: pointer;
-
-  &:hover td {
-    background: var(--bg-hover);
-  }
-}
-
-.badge {
-  padding: 0.2rem 0.6rem;
-  border-radius: 5px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.priority-critical { background: var(--danger-bg); color: var(--danger); }
-.priority-high { background: var(--warning-bg); color: var(--warning); }
-.priority-medium { background: var(--accent-bg); color: var(--accent); }
-.priority-low { background: var(--success-bg); color: var(--success); }
-
-.empty-state {
-  text-align: center;
-  padding: 3rem;
-  color: var(--text-faint);
-}
-
-.btn-primary {
-  padding: 0.5rem 1.25rem;
-  background-color: var(--accent);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 500;
-
-  &:hover { background-color: var(--accent-hover); }
-}
-
-.btn-secondary {
-  padding: 0.5rem 1.25rem;
-  background-color: var(--bg-card);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.9rem;
-
-  &:hover { background-color: var(--bg-hover); }
-}
-
-.pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.25rem;
-  margin-top: 1.5rem;
-}
-
-.page-btn {
-  padding: 0.4rem 0.75rem;
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.85rem;
-
-  &:hover { background: var(--bg-hover); }
-  &.active { background: var(--accent); color: white; border-color: var(--accent); }
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
 }

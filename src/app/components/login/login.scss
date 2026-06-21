@@ -6,16 +6,14 @@
   min-height: 100vh;
   background-color: var(--bg-primary);
 }
-
 .login-card {
   background: var(--bg-card);
   padding: 2.5rem;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   box-shadow: 0 4px 24px var(--shadow);
   width: 100%;
   max-width: 400px;
   border: 1px solid var(--border-light);
-
   h1 {
     text-align: center;
     margin-bottom: 0.5rem;
@@ -23,7 +21,6 @@
     font-size: 1.5rem;
     font-weight: 700;
   }
-
   .login-subtitle {
     text-align: center;
     color: var(--text-muted);
@@ -32,93 +29,29 @@
   }
 }
 
-.error {
-  background-color: var(--danger-bg);
-  color: var(--danger);
-  padding: 0.75rem;
-  border-radius: 6px;
-  margin-bottom: 1rem;
-  text-align: center;
-  font-size: 0.85rem;
-  border: 1px solid var(--danger);
-}
-
-.form-group {
-  margin-bottom: 1.25rem;
-
-  label {
-    display: block;
-    margin-bottom: 0.35rem;
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-    font-weight: 500;
-  }
-
-  input {
-    width: 100%;
-    padding: 0.7rem 0.75rem;
-    background: var(--bg-input);
-    color: var(--text-primary);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    font-size: 0.95rem;
-    box-sizing: border-box;
-    transition: border-color 0.2s, box-shadow 0.2s;
-
-    &:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-bg);
-    }
-
-    &::placeholder {
-      color: var(--text-faint);
-    }
-  }
-}
-
-button {
+// Auth-card buttons span full width, unlike the inline-sized global default
+.login-card .btn-primary {
   width: 100%;
   padding: 0.75rem;
-  background-color: var(--accent);
-  color: white;
-  border: none;
-  border-radius: 6px;
   font-size: 0.95rem;
-  font-weight: 500;
-  cursor: pointer;
   margin-top: 0.5rem;
-  transition: background-color 0.2s;
-
-  &:hover {
-    background-color: var(--accent-hover);
-  }
-
-  &:disabled {
-    background-color: var(--border-color);
-    color: var(--text-faint);
-    cursor: not-allowed;
-  }
 }
-
 .btn-demo {
   width: 100%;
   padding: 0.7rem;
-  background: var(--accent);
-  color: white;
-  border: none;
-  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   margin-bottom: 1rem;
-  transition: background-color 0.2s;
-
+  transition: background-color 0.2s, color 0.2s;
   &:hover {
-    background-color: var(--accent-hover);
+    background-color: var(--accent-bg);
   }
 }
-
 .divider {
   display: flex;
   align-items: center;
@@ -126,58 +59,24 @@ button {
   color: var(--text-muted);
   font-size: 0.8rem;
   margin-bottom: 1.25rem;
-
   &::before,
   &::after {
     content: '';
     flex: 1;
     border-bottom: 1px solid var(--border-color);
   }
-
   span {
     padding: 0 0.75rem;
   }
 }
-
-.demo-lock-banner {
-  text-align: center;
-  background: var(--accent-bg);
-  border: 1px solid var(--accent);
-  border-radius: 10px;
-  padding: 1.25rem;
-  margin-bottom: 1.25rem;
-
-  strong {
-    display: block;
-    color: var(--accent);
-    font-size: 1rem;
-    margin-bottom: 0.4rem;
-  }
-
-  p {
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-    margin-bottom: 0.5rem;
-  }
-}
-
-.countdown {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-}
-
 .register-link {
   text-align: center;
   margin-top: 1rem;
   font-size: 0.85rem;
-
   a {
     color: var(--accent);
     text-decoration: none;
     cursor: pointer;
-
     &:hover {
       text-decoration: underline;
     }

@@ -1,0 +1,13 @@
+// _breakpoints.scss
+// Shared breakpoint tokens. Import with `@use 'path/to/breakpoints' as *;`
+// then reference directly, e.g. `@media (max-width: $bp-md) { ... }`
+//
+// Tiers:
+//   $bp-sm  (480px) - phones
+//   $bp-md  (768px) - small tablets / large phones in landscape
+//   $bp-lg  (1024px) - point where fixed-width content containers
+//                       (960px / 1100px max-width) exceed the viewport
+
+$bp-sm: 480px;
+$bp-md: 768px;
+$bp-lg: 1024px;

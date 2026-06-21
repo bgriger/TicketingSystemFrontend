@@ -1,3 +1,5 @@
+@use '../../../styles/breakpoints' as *;
+
 .dashboard {
   min-height: 100vh;
   background-color: var(--bg-primary);
@@ -7,18 +9,24 @@
   max-width: 960px;
   margin: 0 auto;
   padding: 1.5rem;
+
+  @media (max-width: $bp-sm) {
+    padding: 1rem;
+  }
 }
 
 .stats-bar {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   margin-bottom: 1.5rem;
 
   .stat {
     flex: 1;
+    min-width: 110px;
     background: var(--bg-card);
     padding: 1rem;
-    border-radius: 10px;
+    border-radius: var(--radius);
     text-align: center;
     cursor: pointer;
     box-shadow: 0 1px 3px var(--shadow);
@@ -54,39 +62,15 @@
     letter-spacing: 0.5px;
     font-weight: 500;
   }
-}
 
-.pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.25rem;
-  margin-top: 1.5rem;
-}
+  @media (max-width: $bp-sm) {
+    .stat {
+      min-width: calc(33.333% - 0.5rem);
+    }
 
-.page-btn {
-  padding: 0.4rem 0.75rem;
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.85rem;
-  transition: background-color 0.2s;
-
-  &:hover {
-    background: var(--bg-hover);
-  }
-
-  &.active {
-    background: var(--accent);
-    color: white;
-    border-color: var(--accent);
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
+    .stat-count {
+      font-size: 1.4rem;
+    }
   }
 }
 
@@ -107,7 +91,7 @@
 .create-form {
   background: var(--bg-card);
   padding: 1.5rem;
-  border-radius: 10px;
+  border-radius: var(--radius);
   margin-bottom: 1.5rem;
   box-shadow: 0 1px 3px var(--shadow);
   border: 1px solid var(--border-light);
@@ -125,43 +109,6 @@
   }
 }
 
-.form-group {
-  margin-bottom: 1rem;
-
-  label {
-    display: block;
-    margin-bottom: 0.35rem;
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-    font-weight: 500;
-  }
-
-  input,
-  textarea,
-  select {
-    width: 100%;
-    padding: 0.625rem 0.75rem;
-    background: var(--bg-input);
-    color: var(--text-primary);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    font-size: 0.95rem;
-    box-sizing: border-box;
-    transition: border-color 0.2s, box-shadow 0.2s;
-
-    &:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-bg);
-    }
-  }
-
-  textarea {
-    resize: vertical;
-    font-family: inherit;
-  }
-}
-
 .ticket-list {
   display: flex;
   flex-direction: column;
@@ -171,7 +118,7 @@
 .ticket-card {
   background: var(--bg-card);
   padding: 1rem 1.25rem;
-  border-radius: 10px;
+  border-radius: var(--radius);
   cursor: pointer;
   box-shadow: 0 1px 3px var(--shadow);
   border: 1px solid var(--border-light);
@@ -237,100 +184,5 @@
 
   &.overdue {
     color: var(--danger);
-  }
-}
-
-.badge {
-  padding: 0.2rem 0.6rem;
-  border-radius: 5px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-}
-
-.priority-critical {
-  background: var(--danger-bg);
-  color: var(--danger);
-}
-
-.priority-high {
-  background: var(--warning-bg);
-  color: var(--warning);
-}
-
-.priority-medium {
-  background: var(--accent-bg);
-  color: var(--accent);
-}
-
-.priority-low {
-  background: var(--success-bg);
-  color: var(--success);
-}
-
-.status-open {
-  background: var(--accent-bg);
-  color: var(--accent);
-}
-
-.status-assigned {
-  background: var(--teal-bg);
-  color: var(--teal);
-}
-
-.status-inprogress {
-  background: var(--warning-bg);
-  color: var(--warning);
-}
-
-.status-waiting {
-  background: var(--purple-bg);
-  color: var(--purple);
-}
-
-.status-resolved {
-  background: var(--success-bg);
-  color: var(--success);
-}
-
-.status-closed {
-  background: var(--bg-hover);
-  color: var(--text-muted);
-}
-
-.empty-state {
-  text-align: center;
-  padding: 3rem;
-  color: var(--text-faint);
-}
-
-.btn-primary {
-  padding: 0.5rem 1.25rem;
-  background-color: var(--accent);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 500;
-  transition: background-color 0.2s;
-
-  &:hover {
-    background-color: var(--accent-hover);
-  }
-}
-
-.btn-secondary {
-  padding: 0.5rem 1.25rem;
-  background-color: var(--bg-card);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: background-color 0.2s;
-
-  &:hover {
-    background-color: var(--bg-hover);
   }
 }

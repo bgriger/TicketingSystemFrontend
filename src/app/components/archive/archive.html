@@ -2,19 +2,19 @@
   <div class="archive-content">
     <h1>Archive</h1>
     <p class="archive-subtitle">Resolved tickets older than 30 days</p>
-
     <div class="filters">
-      <input type="text" class="search-input" [ngModel]="search()"
-        (ngModelChange)="search.set($event)" (keydown.enter)="applyFilters()"
-        placeholder="Search title or description..." />
-
+      <div class="search-field">
+        <label class="search-label">Search</label>
+        <input type="text" class="search-input" [ngModel]="search()"
+          (ngModelChange)="search.set($event)" (keydown.enter)="applyFilters()"
+          placeholder="Search title or description..." />
+      </div>
       <select [ngModel]="categoryFilter()" (ngModelChange)="categoryFilter.set($event)">
         <option [ngValue]="null">All categories</option>
         @for (cat of categories(); track cat.id) {
         <option [ngValue]="cat.id">{{ cat.name }}</option>
         }
       </select>
-
       <select [ngModel]="priorityFilter()" (ngModelChange)="priorityFilter.set($event)">
         <option [ngValue]="null">All priorities</option>
         <option value="Critical">Critical</option>
@@ -22,23 +22,21 @@
         <option value="Medium">Medium</option>
         <option value="Low">Low</option>
       </select>
-
       <div class="date-filter">
         <label>Resolved after</label>
         <input type="date" [ngModel]="resolvedAfter()" (ngModelChange)="resolvedAfter.set($event)" />
       </div>
-
       <div class="date-filter">
         <label>Resolved before</label>
         <input type="date" [ngModel]="resolvedBefore()" (ngModelChange)="resolvedBefore.set($event)" />
       </div>
-
-      <button class="btn-primary" (click)="applyFilters()">Apply</button>
-      <button class="btn-secondary" (click)="clearFilters()">Clear</button>
+      <div class="filter-actions">
+        <button class="btn-primary" (click)="applyFilters()">Apply</button>
+        <button class="btn-secondary" (click)="clearFilters()">Clear</button>
+      </div>
     </div>
-
     <p class="result-count">{{ totalCount() }} archived ticket{{ totalCount() === 1 ? '' : 's' }}</p>
-
+    <div class="data-table-wrap">
     <table class="data-table">
       <thead>
         <tr>
@@ -61,13 +59,12 @@
         }
       </tbody>
     </table>
-
+    </div>
     @if (tickets().length === 0) {
     <div class="empty-state">
       <p>No archived tickets found</p>
     </div>
     }
-
     @if (totalPages() > 1) {
     <div class="pagination">
       <button class="page-btn" (click)="prevPage()" [disabled]="currentPage() === 1">←</button>

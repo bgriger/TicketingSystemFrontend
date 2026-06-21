@@ -1,40 +1,33 @@
+@use 'styles/breakpoints' as *;
+
 :root {
   --bg-primary: #f5f5f5;
   --bg-card: #ffffff;
   --bg-input: #ffffff;
   --bg-hover: #f0f0f0;
   --bg-table-header: #fafafa;
-
   --text-primary: #333333;
   --text-secondary: #555555;
   --text-muted: #777777;
   --text-faint: #999999;
-
   --border-color: #dddddd;
   --border-light: #eeeeee;
   --shadow: rgba(0, 0, 0, 0.08);
   --shadow-hover: rgba(0, 0, 0, 0.15);
-
   --accent: #4a90d9;
   --accent-hover: #357abd;
   --accent-bg: #e8f0fe;
-
   --danger: #cc0000;
   --danger-hover: #aa0000;
   --danger-bg: #ffeeee;
-
   --success: #2e7d32;
   --success-bg: #e8f5e9;
-
   --warning: #e65100;
   --warning-bg: #fff3e0;
-
   --purple: #7b1fa2;
   --purple-bg: #f3e5f5;
-
   --teal: #00695c;
   --teal-bg: #e0f2f1;
-
   --internal-bg: #fffde7;
   --internal-border: #ffc107;
 }
@@ -45,50 +38,373 @@
   --bg-input: #2a2a2a;
   --bg-hover: #333333;
   --bg-table-header: #1a1a1a;
-
   --text-primary: #e0e0e0;
   --text-secondary: #b0b0b0;
   --text-muted: #888888;
   --text-faint: #666666;
-
   --border-color: #3a3a3a;
   --border-light: #2e2e2e;
   --shadow: rgba(0, 0, 0, 0.4);
   --shadow-hover: rgba(0, 0, 0, 0.6);
-
   --accent: #5a9ee6;
   --accent-hover: #4a8ed6;
   --accent-bg: #1a2a3a;
-
   --danger: #ff4444;
   --danger-hover: #cc3333;
   --danger-bg: #2a1a1a;
-
   --success: #4caf50;
   --success-bg: #1a2a1a;
-
   --warning: #ff9800;
   --warning-bg: #2a2418;
-
   --purple: #ce93d8;
   --purple-bg: #2a1a2e;
-
   --teal: #4db6ac;
   --teal-bg: #1a2a28;
-
   --internal-bg: #2a2818;
   --internal-border: #ffc107;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+/* ==========================================================================
+   Radius scale
+   ========================================================================== */
+:root {
+  --radius-lg: 12px;  // auth cards (login, register, change-password), modals
+  --radius: 10px;       // content cards
+  --radius-md: 8px;    // dropdowns / popovers
+  --radius-sm: 6px;    // buttons, inputs, selects, textareas
+  --radius-xs: 5px;    // badges
 }
 
-body {
-  //font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  transition: background-color 0.3s, color 0.3s;
+/* ==========================================================================
+   Focus visibility (keyboard a11y) — applies globally to any interactive
+   element that doesn't already define its own focus treatment.
+   ========================================================================== */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+.btn-primary {
+  padding: 0.5rem 1.25rem;
+  background-color: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: var(--accent-hover);
+  }
+
+  &:disabled {
+    background-color: var(--border-color);
+    color: var(--text-faint);
+    cursor: not-allowed;
+  }
+}
+
+.btn-secondary {
+  padding: 0.5rem 1.25rem;
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: var(--bg-hover);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-danger {
+  padding: 0.5rem 1.25rem;
+  background-color: var(--danger);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: var(--danger-hover);
+  }
+}
+
+.btn-danger.icon-only {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.65rem;
+}
+
+/* ==========================================================================
+   Badges (priority / status / role)
+   ========================================================================== */
+.badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-xs);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.priority-critical { background: var(--danger-bg); color: var(--danger); }
+.priority-high { background: var(--warning-bg); color: var(--warning); }
+.priority-medium { background: var(--accent-bg); color: var(--accent); }
+.priority-low { background: var(--success-bg); color: var(--success); }
+
+.status-open { background: var(--accent-bg); color: var(--accent); }
+.status-assigned { background: var(--teal-bg); color: var(--teal); }
+.status-inprogress { background: var(--warning-bg); color: var(--warning); }
+.status-waiting { background: var(--purple-bg); color: var(--purple); }
+.status-resolved { background: var(--success-bg); color: var(--success); }
+.status-closed { background: var(--bg-hover); color: var(--text-muted); }
+
+.role-badge {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   Data table
+   ========================================================================== */
+.data-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.data-table {
+  width: 100%;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 1px 3px var(--shadow);
+  border: 1px solid var(--border-light);
+  border-collapse: collapse;
+
+  @media (max-width: $bp-md) {
+    min-width: 560px;
+  }
+
+  th {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    background: var(--bg-table-header);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 0.9rem;
+    color: var(--text-primary);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  tr:hover td {
+    background: var(--bg-hover);
+  }
+}
+
+.clickable-row {
+  cursor: pointer;
+
+  &:hover td {
+    background: var(--bg-hover);
+  }
+}
+
+/* ==========================================================================
+   Pagination
+   ========================================================================== */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 1.5rem;
+}
+
+.page-btn {
+  padding: 0.4rem 0.75rem;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background: var(--bg-hover);
+  }
+
+  &.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+/* ==========================================================================
+   Password requirements checklist
+   ========================================================================== */
+.password-requirements {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0 0;
+  font-size: 0.8rem;
+
+  li {
+    color: var(--danger);
+    padding: 0.2rem 0;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    &::before {
+      content: '✗';
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    &.met {
+      color: var(--success);
+
+      &::before {
+        content: '✓';
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   Form fields (shared label/input/select/textarea treatment)
+   ========================================================================== */
+.form-group {
+  margin-bottom: 1.25rem;
+
+  label {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-bg);
+    }
+
+    &::placeholder {
+      color: var(--text-faint);
+    }
+  }
+
+  textarea {
+    resize: vertical;
+    font-family: inherit;
+  }
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+.form-row {
+  display: flex;
+  gap: 1rem;
+
+  .form-group {
+    flex: 1;
+  }
+
+  @media (max-width: $bp-sm) {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+/* ==========================================================================
+   Inline status/success/error banners
+   ========================================================================== */
+.error {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  border: 1px solid var(--danger);
+}
+
+.success {
+  background-color: var(--success-bg);
+  color: var(--success);
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  border: 1px solid var(--success);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: var(--text-faint);
 }

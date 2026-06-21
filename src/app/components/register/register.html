@@ -2,32 +2,26 @@
   <div class="change-password-card">
     <h1>Create Your Organization</h1>
     <p class="subtitle">Set up a new workspace and admin account</p>
-
     @if (error()) {
     <div class="error">{{ error() }}</div>
     }
-
     <div class="form-group">
       <label for="organizationName">Organization Name</label>
       <input id="organizationName" type="text" [ngModel]="organizationName()"
         (ngModelChange)="organizationName.set($event)" placeholder="Acme Corp" />
     </div>
-
     <div class="form-group">
       <label for="firstName">First Name</label>
       <input id="firstName" type="text" [ngModel]="firstName()" (ngModelChange)="firstName.set($event)" />
     </div>
-
     <div class="form-group">
       <label for="lastName">Last Name</label>
       <input id="lastName" type="text" [ngModel]="lastName()" (ngModelChange)="lastName.set($event)" />
     </div>
-
     <div class="form-group">
       <label for="email">Email</label>
       <input id="email" type="email" [ngModel]="email()" (ngModelChange)="email.set($event)" />
     </div>
-
     <div class="form-group">
       <label for="password">Password</label>
       <input id="password" type="password" [ngModel]="password()" (ngModelChange)="password.set($event)" />
@@ -41,7 +35,6 @@
       </ul>
       }
     </div>
-
     <div class="form-group">
       <label for="confirmPassword">Confirm Password</label>
       <input id="confirmPassword" type="password" [ngModel]="confirmPassword()"
@@ -50,8 +43,7 @@
       <span class="field-error">Passwords do not match</span>
       }
     </div>
-
-    <button (click)="onSubmit()" [disabled]="!formValid()">
+    <button class="btn-primary" (click)="onSubmit()" [disabled]="!formValid()">
       Create Organization
     </button>
     <button type="button" class="btn-secondary" (click)="goToLogin()">

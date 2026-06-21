@@ -1,3 +1,5 @@
+@use '../../../styles/breakpoints' as *;
+
 .demo-bar {
   display: flex;
   align-items: center;
@@ -8,16 +10,18 @@
   color: #92400e;
   border-bottom: 1px solid #f59e0b;
   font-size: 0.85rem;
-}
 
+  @media (max-width: $bp-sm) {
+    flex-wrap: wrap;
+    padding: 0.5rem 1rem;
+  }
+}
 .demo-message {
   font-weight: 500;
 }
-
 .role-switcher {
   position: relative;
 }
-
 .role-switcher-trigger {
   display: flex;
   align-items: center;
@@ -30,16 +34,13 @@
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-
   &:hover {
     background: #d97706;
   }
 }
-
 .dropdown-arrow {
   font-size: 0.7rem;
 }
-
 .role-switcher-menu {
   position: absolute;
   top: calc(100% + 4px);
@@ -47,12 +48,11 @@
   min-width: 200px;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   box-shadow: 0 4px 12px var(--shadow-hover);
   z-index: 200;
   overflow: hidden;
 }
-
 .role-switcher-option {
   display: block;
   width: 100%;
@@ -63,7 +63,6 @@
   color: var(--text-primary);
   font-size: 0.85rem;
   cursor: pointer;
-
   &:hover {
     background: var(--bg-hover);
   }

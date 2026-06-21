@@ -1,3 +1,5 @@
+@use '../../../styles/breakpoints' as *;
+
 .admin-container {
   min-height: 100vh;
   background-color: var(--bg-primary);
@@ -17,7 +19,7 @@
   background: var(--success-bg);
   border: 1px solid var(--success);
   padding: 1rem 1.25rem;
-  border-radius: 10px;
+  border-radius: var(--radius);
   margin-bottom: 1.5rem;
   display: flex;
   align-items: center;
@@ -28,7 +30,7 @@
   code {
     background: var(--bg-input);
     padding: 0.25rem 0.6rem;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     font-family: 'SF Mono', 'Fira Code', monospace;
     font-size: 0.9rem;
     border: 1px solid var(--border-color);
@@ -39,7 +41,7 @@
     background: none;
     border: 1px solid var(--success);
     color: var(--success);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     font-size: 0.8rem;
     font-weight: 500;
@@ -71,7 +73,7 @@
   background: var(--bg-input);
   color: var(--text-primary);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 0.9rem;
   cursor: pointer;
   user-select: none;
@@ -81,30 +83,16 @@
   }
 }
 
-
-.checkbox-box {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border: 1px solid var(--border-color);
-  border-radius: 3px;
-  font-size: 0.7rem;
-  color: white;
-  flex-shrink: 0;
-
-  &.checked {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-}
-
 .tabs {
   display: flex;
   gap: 0;
   margin-bottom: 1.5rem;
   border-bottom: 2px solid var(--border-color);
+
+  @media (max-width: $bp-sm) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 
   button {
     padding: 0.75rem 1.25rem;
@@ -117,6 +105,7 @@
     font-size: 0.9rem;
     font-weight: 500;
     transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
 
     &.active {
       color: var(--accent);
@@ -140,92 +129,20 @@
     color: var(--text-primary);
     font-weight: 600;
   }
+
+  @media (max-width: $bp-sm) {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
 }
 
 .create-form {
   background: var(--bg-card);
   padding: 1.25rem;
-  border-radius: 10px;
+  border-radius: var(--radius);
   margin-bottom: 1.5rem;
   box-shadow: 0 1px 3px var(--shadow);
   border: 1px solid var(--border-light);
-
-  .form-row {
-    display: flex;
-    gap: 1rem;
-
-    .form-group {
-      flex: 1;
-    }
-  }
-}
-
-.form-group {
-  margin-bottom: 0.75rem;
-
-  label {
-    display: block;
-    margin-bottom: 0.3rem;
-    color: var(--text-secondary);
-    font-size: 0.85rem;
-    font-weight: 500;
-  }
-
-  input,
-  select {
-    width: 100%;
-    padding: 0.5rem 0.625rem;
-    background: var(--bg-input);
-    color: var(--text-primary);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    font-size: 0.9rem;
-    box-sizing: border-box;
-    transition: border-color 0.2s, box-shadow 0.2s;
-
-    &:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-bg);
-    }
-  }
-}
-
-.data-table {
-  width: 100%;
-  background: var(--bg-card);
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 1px 3px var(--shadow);
-  border: 1px solid var(--border-light);
-  border-collapse: collapse;
-
-  th {
-    text-align: left;
-    padding: 0.75rem 1rem;
-    background: var(--bg-table-header);
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    border-bottom: 1px solid var(--border-light);
-  }
-
-  td {
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--border-light);
-    font-size: 0.9rem;
-    color: var(--text-primary);
-  }
-
-  tr:last-child td {
-    border-bottom: none;
-  }
-
-  tr:hover td {
-    background: var(--bg-hover);
-  }
 }
 
 .inline-input {
@@ -234,14 +151,7 @@
   background: var(--bg-input) !important;
   color: var(--text-primary) !important;
   border: 1px solid var(--border-color) !important;
-  border-radius: 4px !important;
-}
-
-.badge {
-  padding: 0.2rem 0.6rem;
-  border-radius: 5px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  border-radius: var(--radius-sm) !important;
 }
 
 .role-badge {
@@ -249,56 +159,10 @@
   color: var(--accent);
 }
 
-.btn-primary {
-  padding: 0.5rem 1.25rem;
-  background-color: var(--accent);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 500;
-  transition: background-color 0.2s;
-
-  &:hover {
-    background-color: var(--accent-hover);
-  }
-}
-
-.btn-secondary {
-  padding: 0.4rem 1rem;
-  background-color: var(--bg-card);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.85rem;
-  transition: background-color 0.2s;
-
-  &:hover {
-    background-color: var(--bg-hover);
-  }
-}
-
-.btn-danger {
-  padding: 0.4rem 1rem;
-  background-color: var(--danger);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.85rem;
-  transition: background-color 0.2s;
-
-  &:hover {
-    background-color: var(--danger-hover);
-  }
-}
-
 .team-card {
   background: var(--bg-card);
   padding: 1.25rem;
-  border-radius: 10px;
+  border-radius: var(--radius);
   margin-bottom: 1rem;
   box-shadow: 0 1px 3px var(--shadow);
   border: 1px solid var(--border-light);
@@ -337,7 +201,7 @@
   padding: 0.5rem;
   background: var(--bg-input);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 
   input {
     flex: 1;
@@ -359,7 +223,7 @@
   padding: 0.25rem 0.6rem;
   background: var(--accent-bg);
   color: var(--accent);
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   font-size: 0.85rem;
   font-weight: 500;
 }
@@ -384,7 +248,7 @@
     background: var(--bg-input);
     color: var(--text-primary);
     border: 1px solid var(--border-color);
-    border-radius: 5px;
+    border-radius: var(--radius-xs);
     font-size: 0.85rem;
     width: 140px;
 
@@ -403,7 +267,7 @@
   border: 1px solid var(--danger);
   color: var(--danger);
   padding: 0.75rem 1rem;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   margin-bottom: 1rem;
   font-size: 0.9rem;
 
@@ -430,7 +294,7 @@
 .modal {
   background: var(--bg-card);
   border: 1px solid var(--border-light);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   padding: 1.5rem;
   width: 100%;
   max-width: 480px;
@@ -448,13 +312,6 @@
   display: flex;
   gap: 0.5rem;
   margin-top: 1.5rem;
-}
-
-.btn-danger.icon-only {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.4rem 0.55rem;
 }
 
 .action-buttons {
