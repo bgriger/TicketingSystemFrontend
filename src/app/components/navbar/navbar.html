@@ -2,6 +2,9 @@
   <a class="nav-title" routerLink="/dashboard">Ticketing System</a>
   <div class="nav-actions">
     <a class="nav-link" routerLink="/dashboard">Dashboard</a>
+    @if (role() !== 'Requester') {
+    <a class="nav-link" routerLink="/archive">Archive</a>
+    }
     @if (role() === 'Admin') {
     <a class="nav-link" routerLink="/admin">Admin</a>
     }

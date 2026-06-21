@@ -1,0 +1,83 @@
+<div class="archive">
+  <div class="archive-content">
+    <h1>Archive</h1>
+    <p class="archive-subtitle">Resolved tickets older than 30 days</p>
+
+    <div class="filters">
+      <input type="text" class="search-input" [ngModel]="search()"
+        (ngModelChange)="search.set($event)" (keydown.enter)="applyFilters()"
+        placeholder="Search title or description..." />
+
+      <select [ngModel]="categoryFilter()" (ngModelChange)="categoryFilter.set($event)">
+        <option [ngValue]="null">All categories</option>
+        @for (cat of categories(); track cat.id) {
+        <option [ngValue]="cat.id">{{ cat.name }}</option>
+        }
+      </select>
+
+      <select [ngModel]="priorityFilter()" (ngModelChange)="priorityFilter.set($event)">
+        <option [ngValue]="null">All priorities</option>
+        <option value="Critical">Critical</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
+
+      <div class="date-filter">
+        <label>Resolved after</label>
+        <input type="date" [ngModel]="resolvedAfter()" (ngModelChange)="resolvedAfter.set($event)" />
+      </div>
+
+      <div class="date-filter">
+        <label>Resolved before</label>
+        <input type="date" [ngModel]="resolvedBefore()" (ngModelChange)="resolvedBefore.set($event)" />
+      </div>
+
+      <button class="btn-primary" (click)="applyFilters()">Apply</button>
+      <button class="btn-secondary" (click)="clearFilters()">Clear</button>
+    </div>
+
+    <p class="result-count">{{ totalCount() }} archived ticket{{ totalCount() === 1 ? '' : 's' }}</p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Resolved</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (ticket of tickets(); track ticket.id) {
+        <tr class="clickable-row" (click)="viewTicket(ticket.id)">
+          <td>#{{ ticket.id }}</td>
+          <td>{{ ticket.title }}</td>
+          <td>{{ ticket.categoryName }}</td>
+          <td><span class="badge" [ngClass]="getPriorityClass(ticket.priority)">{{ ticket.priority }}</span></td>
+          <td>{{ ticket.resolvedAt | date:'mediumDate' }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (tickets().length === 0) {
+    <div class="empty-state">
+      <p>No archived tickets found</p>
+    </div>
+    }
+
+    @if (totalPages() > 1) {
+    <div class="pagination">
+      <button class="page-btn" (click)="prevPage()" [disabled]="currentPage() === 1">←</button>
+      @for (page of pageNumbers(); track page) {
+      <button class="page-btn" [class.active]="page === currentPage()" (click)="goToPage(page)">
+        {{ page }}
+      </button>
+      }
+      <button class="page-btn" (click)="nextPage()" [disabled]="currentPage() === totalPages()">→</button>
+    </div>
+    }
+  </div>
+</div>

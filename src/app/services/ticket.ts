@@ -74,6 +74,16 @@ export interface TicketComment {
     createdAt: string;
 }
 
+export interface ArchiveFilters {
+    page?: number;
+    pageSize?: number;
+    search?: string;
+    categoryId?: number | null;
+    priority?: string | null;
+    resolvedAfter?: string | null;
+    resolvedBefore?: string | null;
+}
+
 @Injectable({
     providedIn: 'root'
 })
@@ -131,5 +141,28 @@ export class TicketService {
     getCategories(assignableOnly: boolean = false) {
         const params = assignableOnly ? '?assignableOnly=true' : '';
         return this.http.get<Category[]>(`${environment.apiUrl}/Categories${params}`);
+    }
+
+    getArchivedTickets(filters: ArchiveFilters) {
+        let params = new URLSearchParams();
+        params.set('page', String(filters.page ?? 1));
+        params.set('pageSize', String(filters.pageSize ?? 10));
+        if (filters.search) params.set('search', filters.search);
+        if (filters.categoryId) params.set('categoryId', String(filters.categoryId));
+        if (filters.priority) params.set('priority', filters.priority);
+        if (filters.resolvedAfter) params.set('resolvedAfter', filters.resolvedAfter);
+        if (filters.resolvedBefore) params.set('resolvedBefore', filters.resolvedBefore);
+
+        return this.http.get<PaginatedResponse>(
+            `${environment.apiUrl}/Tickets/archived?${params.toString()}`
+        );
+    }
+
+    getArchivedTicket(id: number) {
+        return this.http.get<Ticket>(`${environment.apiUrl}/Tickets/archived/${id}`);
+    }
+
+    getArchivedTicketComments(id: number) {
+        return this.http.get<TicketComment[]>(`${environment.apiUrl}/Tickets/archived/${id}/comments`);
     }
 }

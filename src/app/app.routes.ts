@@ -17,6 +17,16 @@ export const routes: Routes = [
     loadComponent: () => import('./components/ticket-detail/ticket-detail').then(m => m.TicketDetailComponent)
   },
   {
+    path: 'archive',
+    canActivate: [authGuard, roleGuard(['Admin', 'TeamLead', 'Agent'])],
+    loadComponent: () => import('./components/archive/archive').then(m => m.ArchiveComponent)
+  },
+  {
+    path: 'archive/:id',
+    canActivate: [authGuard, roleGuard(['Admin', 'TeamLead', 'Agent'])],
+    loadComponent: () => import('./components/archive-detail/archive-detail').then(m => m.ArchiveDetailComponent)
+  },
+  {
     path: 'admin',
     canActivate: [authGuard, roleGuard(['Admin'])],
     loadComponent: () => import('./components/admin/admin').then(m => m.AdminComponent)

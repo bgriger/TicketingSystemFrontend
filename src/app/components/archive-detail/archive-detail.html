@@ -1,0 +1,77 @@
+@if (ticket()) {
+<div class="detail-container">
+  <div class="detail-header">
+    <a class="back-link" (click)="goBack()">← Back to Archive</a>
+    <h1>
+      <span class="ticket-id">#{{ ticket()!.id }}</span>
+      {{ ticket()!.title }}
+    </h1>
+    <span class="archived-tag">Archived</span>
+  </div>
+
+  <div class="detail-body">
+    <div class="main-content">
+      <div class="description-card">
+        <h2>Description</h2>
+        <p>{{ ticket()!.description }}</p>
+        <div class="submitted-by">
+          Submitted by {{ ticket()!.requesterName }} on {{ ticket()!.createdAt | date:'medium' }}
+        </div>
+      </div>
+
+      <div class="comments-section">
+        <h2>Comments</h2>
+        <div class="comment-list">
+          @for (comment of comments(); track comment.id) {
+          <div class="comment" [class.internal]="comment.isInternal">
+            <div class="comment-header">
+              <strong>{{ comment.authorName }}</strong>
+              <span class="comment-date">{{ comment.createdAt | date:'medium' }}</span>
+              @if (comment.isInternal) {
+              <span class="internal-badge">Internal</span>
+              }
+            </div>
+            <p>{{ comment.content }}</p>
+          </div>
+          }
+          @if (comments().length === 0) {
+          <div class="no-comments">No comments</div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="sidebar-card">
+        <h3>Details</h3>
+        <div class="detail-row">
+          <span class="label">Status</span>
+          <span class="badge" [ngClass]="'status-' + ticket()!.status.toLowerCase()">{{ ticket()!.status }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Priority</span>
+          <span class="badge" [ngClass]="'priority-' + ticket()!.priority.toLowerCase()">{{ ticket()!.priority }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">Assigned To</span>
+          <span>{{ ticket()!.assignedAgentName || 'Unassigned' }}</span>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>Info</h3>
+        <div class="detail-row">
+          <span class="label">Category</span>
+          <span>{{ ticket()!.categoryName }}</span>
+        </div>
+        @if (ticket()!.resolvedAt) {
+        <div class="detail-row">
+          <span class="label">Resolved</span>
+          <span>{{ ticket()!.resolvedAt | date:'medium' }}</span>
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+}
