@@ -19,6 +19,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         authService.logout();
         router.navigate(['/login'], { queryParams: { sessionExpired: true } });
       }
+      if (error.status === 403 && error.error?.message?.includes('live demo')) {
+        authService.demoBlockedMessage.set(error.error.message);
+      }
       return throwError(() => error);
     })
   );

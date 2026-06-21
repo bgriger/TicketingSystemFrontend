@@ -4,6 +4,7 @@ import { roleGuard } from './guards/role-guard';
 
 export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./components/login/login').then(m => m.LoginComponent) },
+  { path: 'register', loadComponent: () => import('./components/register/register').then(m => m.RegisterComponent) },
   { path: 'change-password', loadComponent: () => import('./components/change-password/change-password').then(m => m.ChangePasswordComponent) },
   {
     path: 'dashboard',

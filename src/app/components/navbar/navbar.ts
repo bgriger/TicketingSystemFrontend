@@ -20,6 +20,9 @@ export class NavbarComponent {
   userName = signal('');
   darkMode = signal(false);
   switcherOpen = signal(false);
+  isDemoAccount = signal(false);
+  demoBlockedMessage = signal('');
+
 
   roleOptions = [
     { label: 'Admin', email: 'admin@acme.com' },
@@ -33,6 +36,8 @@ export class NavbarComponent {
   constructor(private authService: AuthService, private router: Router, private elementRef: ElementRef) {
     this.role.set(this.authService.getRole());
     this.userName.set(this.authService.getUserName());
+    this.isDemoAccount.set(this.authService.isDemoAccount());
+    this.demoBlockedMessage = this.authService.demoBlockedMessage;
     const saved = localStorage.getItem('theme');
     if (saved === 'dark') {
       this.darkMode.set(true);
@@ -45,6 +50,10 @@ export class NavbarComponent {
     if (this.switcherOpen() && !this.elementRef.nativeElement.contains(event.target)) {
       this.switcherOpen.set(false);
     }
+  }
+
+  dismissDemoMessage() {
+    this.authService.demoBlockedMessage.set('');
   }
 
   toggleTheme() {

@@ -1,14 +1,7 @@
 <nav class="navbar">
   <a class="nav-title" routerLink="/dashboard">Ticketing System</a>
   <div class="nav-actions">
-    <a class="nav-link" routerLink="/dashboard">Dashboard</a>
-    @if (role() === 'Admin') {
-    <a class="nav-link" routerLink="/admin">Admin</a>
-    }
-    <button class="theme-toggle" (click)="toggleTheme()">
-      {{ darkMode() ? '☀️' : '🌙' }}
-    </button>
-
+    @if (isDemoAccount()) {
     <div class="role-switcher">
       <button class="role-switcher-trigger" (click)="switcherOpen.set(!switcherOpen())">
         Viewing as: {{ role() }}
@@ -24,8 +17,21 @@
       </div>
       }
     </div>
-
-    <a class="nav-link user-name" routerLink="/account">{{ userName() }}</a>
+    }
+    <a class="nav-link" routerLink="/dashboard">Dashboard</a>
+    @if (role() === 'Admin') {
+    <a class="nav-link" routerLink="/admin">Admin</a>
+    }
+    <a class="nav-link" routerLink="/account">My Account</a>
     <button class="nav-btn" (click)="logout()">Logout</button>
+    <button class="theme-toggle" (click)="toggleTheme()">
+      {{ darkMode() ? '☀️' : '🌙' }}
+    </button>
   </div>
 </nav>
+@if (demoBlockedMessage()) {
+<div class="demo-toast">
+  {{ demoBlockedMessage() }}
+  <button (click)="dismissDemoMessage()">×</button>
+</div>
+}

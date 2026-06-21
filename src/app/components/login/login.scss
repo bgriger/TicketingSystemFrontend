@@ -167,3 +167,19 @@ button {
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
+
+.register-link {
+  text-align: center;
+  margin-top: 1rem;
+  font-size: 0.85rem;
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

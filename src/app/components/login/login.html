@@ -7,29 +7,25 @@
     <div class="error">{{ error() }}</div>
     }
 
-    @if (demoLocked()) {
-    <div class="demo-lock-banner">
-      <strong>Demo in use</strong>
-      <p>Someone else is currently exploring the demo. Try again in</p>
-      <div class="countdown">{{ formattedCountdown() }}</div>
-    </div>
-    } @else {
     <button class="btn-demo" (click)="demoLogin()">Try the Demo</button>
     <div class="divider"><span>or sign in</span></div>
-    }
 
     <div class="form-group">
       <label for="email">Email</label>
       <input id="email" type="email" [ngModel]="email()" (ngModelChange)="email.set($event)"
-        placeholder="Enter your email" [disabled]="demoLocked()" />
+        placeholder="Enter your email" />
     </div>
     <div class="form-group">
       <label for="password">Password</label>
       <input id="password" type="password" [ngModel]="password()" (ngModelChange)="password.set($event)"
-        placeholder="Enter your password" [disabled]="demoLocked()" />
+        placeholder="Enter your password" />
     </div>
-    <button (click)="onSubmit()" [disabled]="!email() || !password() || demoLocked()">
+    <button (click)="onSubmit()" [disabled]="!email() || !password()">
       Sign In
     </button>
+
+    <div class="register-link">
+      <a routerLink="/register">Don't have an organization? Create one</a>
+    </div>
   </div>
 </div>

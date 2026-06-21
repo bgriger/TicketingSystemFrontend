@@ -13,19 +13,43 @@ interface TokenPayload {
   [key: string]: string;
 }
 
+interface RegisterRequest {
+  organizationName: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private currentUserSubject = new BehaviorSubject<TokenPayload | null>(this.decodeToken());
+  private demoEmails = [
+    'admin@acme.com', 'itlead@acme.com', 'itagent@acme.com',
+    'faclead@acme.com', 'facagent@acme.com', 'requester@acme.com'
+  ];
 
   currentUser$ = this.currentUserSubject.asObservable();
   authChanged = signal(0);
+  demoBlockedMessage = signal('');
 
   constructor(private http: HttpClient, private router: Router) { }
 
   login(email: string, password: string) {
     return this.http.post<LoginResponse>(`${environment.apiUrl}/Auth/login`, { email, password })
+      .pipe(
+        tap(response => {
+          localStorage.setItem('token', response.token);
+          this.currentUserSubject.next(this.decodeToken());
+          this.authChanged.update(v => v + 1);
+        })
+      );
+  }
+
+  register(request: RegisterRequest) {
+    return this.http.post<LoginResponse>(`${environment.apiUrl}/Auth/register`, request)
       .pipe(
         tap(response => {
           localStorage.setItem('token', response.token);
@@ -63,8 +87,7 @@ export class AuthService {
   demoLogin() {
     return this.http.post<LoginResponse>(`${environment.apiUrl}/Auth/login`, {
       email: 'admin@acme.com',
-      password: 'TempPassword123!',
-      isDemoEntry: true
+      password: 'TempPassword123!'
     }).pipe(
       tap(response => {
         localStorage.setItem('token', response.token);
@@ -72,6 +95,12 @@ export class AuthService {
         this.authChanged.update(v => v + 1);
       })
     );
+  }
+
+  isDemoAccount(): boolean {
+    const payload = this.decodeToken();
+    const email = payload?.['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'];
+    return !!email && this.demoEmails.includes(email);
   }
 
   logout() {

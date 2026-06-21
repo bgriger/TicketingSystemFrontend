@@ -1,5 +1,6 @@
 <div class="dashboard">
   <div class="dashboard-content">
+    <h2 class="welcome-heading">Hello, {{ userName() }}</h2>
     <div class="stats-bar">
       @if (role() !== 'Agent') {
       <div class="stat" (click)="setFilter('Open')" [class.active]="statusFilter() === 'Open'">
@@ -7,10 +8,12 @@
         <span class="stat-label">Open</span>
       </div>
       }
+      @if (role() !== 'Requester') {
       <div class="stat" (click)="setFilter('Assigned')" [class.active]="statusFilter() === 'Assigned'">
         <span class="stat-count">{{ ticketCounts().assigned }}</span>
         <span class="stat-label">Assigned</span>
       </div>
+      }
       <div class="stat" (click)="setFilter('Waiting')" [class.active]="statusFilter() === 'Waiting'">
         <span class="stat-count">{{ ticketCounts().waiting }}</span>
         <span class="stat-label">Waiting</span>

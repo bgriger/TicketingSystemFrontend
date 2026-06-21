@@ -29,11 +29,9 @@ export class DashboardComponent implements OnInit {
     if (!team) return [];
     return team.categoryIds.map((id, i) => ({ id, name: team.categoryNames[i] }));
   });
-
   ticketCounts = signal<TicketCounts>({
     open: 0, assigned: 0, waiting: 0, inProgress: 0, escalated: 0, resolved: 0
   });
-
   pageNumbers = computed(() => {
     const total = this.totalPages();
     const current = this.currentPage();
@@ -43,15 +41,14 @@ export class DashboardComponent implements OnInit {
     for (let i = start; i <= end; i++) pages.push(i);
     return pages;
   });
-
   newTicket = signal({
     title: '',
     description: '',
     priority: 'Medium',
     categoryId: 0
   });
-
   private now = signal(new Date());
+  userName = signal('');
 
   constructor(
     private ticketService: TicketService,
@@ -60,24 +57,23 @@ export class DashboardComponent implements OnInit {
     private route: ActivatedRoute
   ) {
     setInterval(() => this.now.set(new Date()), 60000);
-
     effect(() => {
       this.authService.authChanged();
       const newRole = this.authService.getRole();
       this.role.set(newRole);
+      this.userName.set(this.authService.getUserName());
 
       if (newRole === 'Agent' && this.statusFilter() === 'Open') {
         this.statusFilter.set('Assigned');
       }
-
       this.currentPage.set(1);
       this.loadTickets();
       this.loadCounts();
     });
   }
-
   ngOnInit() {
     this.role.set(this.authService.getRole());
+    this.userName.set(this.authService.getUserName());
     const savedFilter = this.route.snapshot.queryParams['filter'];
     if (savedFilter) {
       this.statusFilter.set(savedFilter);
