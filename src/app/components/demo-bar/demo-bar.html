@@ -1,0 +1,18 @@
+<div class="demo-bar">
+  <span class="demo-message">You're exploring a live demo — changes won't be saved.</span>
+  <div class="role-switcher">
+    <button class="role-switcher-trigger" (click)="switcherOpen.set(!switcherOpen())">
+      Viewing as: {{ role() }}
+      <span class="dropdown-arrow">▾</span>
+    </button>
+    @if (switcherOpen()) {
+    <div class="role-switcher-menu">
+      @for (option of roleOptions; track option.label) {
+      <button class="role-switcher-option" (click)="switchRole(option)">
+        {{ option.label }}
+      </button>
+      }
+    </div>
+    }
+  </div>
+</div>

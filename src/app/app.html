@@ -1,4 +1,7 @@
 @if (authService.isLoggedIn() && !authService.mustChangePassword()) {
   <app-navbar></app-navbar>
+  @if (authService.isDemoAccount()) {
+    <app-demo-bar></app-demo-bar>
+  }
 }
 <router-outlet></router-outlet>
