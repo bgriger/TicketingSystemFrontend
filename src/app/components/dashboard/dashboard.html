@@ -77,8 +77,6 @@
       </div>
     </div>
     }
-
-    <p>Showing {{ tickets().length }} tickets</p>
     <div class="ticket-list">
       @for (ticket of tickets(); track ticket.id) {
       <div class="ticket-card" (click)="viewTicket(ticket.id)" [class.escalated]="ticket.isEscalated">

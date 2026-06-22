@@ -1,5 +1,11 @@
 @use '../../../styles/breakpoints' as *;
 
+:host {
+  display: block;
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+}
+
 .admin-container {
   min-height: 100vh;
   background-color: var(--bg-primary);
