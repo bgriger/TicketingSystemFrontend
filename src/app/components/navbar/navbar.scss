@@ -88,13 +88,14 @@
 }
 .nav-btn {
   padding: 0.4rem 1rem;
-  background-color: var(--bg-card);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-color);
+  background-color: var(--danger);
+  color: white;
+  border: 1px solid var(--danger);
   border-radius: var(--radius-sm);
   cursor: pointer;
   font-size: 0.85rem;
-  &:hover { background-color: var(--bg-hover); }
+  transition: background-color 0.2s;
+  &:hover { background-color: var(--danger-hover); }
 }
 .demo-toast {
   position: fixed;
