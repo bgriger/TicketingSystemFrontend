@@ -64,15 +64,16 @@
               "buildTarget": "ticketing-client:build:production"
             },
             "development": {
-              "buildTarget": "ticketing-client:build:development"
+              "buildTarget": "ticketing-client:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
-          },
-          "defaultConfiguration": "development"
         },
-        "test": {
-          "builder": "@angular/build:unit-test"
-        }
+        "defaultConfiguration": "development"
+      },
+      "test": {
+        "builder": "@angular/build:unit-test"
       }
     }
   }
+}
 }
